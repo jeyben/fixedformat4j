@@ -4,6 +4,16 @@ title: Changelog
 
 # Changelog
 
+## Unreleased
+
+### Bug fixes
+
+- **`FixedFormatWriter` now closes its output when the records fail to supply an iterator**
+  ([#182](https://github.com/jeyben/fixedformat4j/issues/182)) — for example when a `Stream` has already been
+  consumed. The writer, output stream or file was left open; it is now closed before the exception reaches the
+  caller, as documented. Exported output is unchanged. Reported by
+  [xujiantop-crypto](https://github.com/xujiantop-crypto).
+
 ## 1.9.2 (2026-12-27)
 
 ### Bug fixes
