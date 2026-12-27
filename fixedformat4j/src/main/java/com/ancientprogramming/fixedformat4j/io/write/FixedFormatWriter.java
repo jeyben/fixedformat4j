@@ -24,6 +24,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Iterator;
 import java.util.Objects;
+import java.util.function.Supplier;
 import java.util.stream.Stream;
 
 import static java.lang.String.format;
@@ -91,7 +92,7 @@ public final class FixedFormatWriter {
   public void write(Writer writer, Iterable<?> records) {
     Objects.requireNonNull(writer, "writer must not be null");
     requireNonNullOrClose(records, "records must not be null", writer);
-    writeAndClose(toBuffered(writer), records.iterator());
+    writeAndClose(toBuffered(writer), records::iterator);
   }
 
   /**
@@ -184,7 +185,7 @@ public final class FixedFormatWriter {
   public void write(Writer writer, Stream<?> records) {
     Objects.requireNonNull(writer, "writer must not be null");
     requireNonNullOrClose(records, "records must not be null", writer);
-    writeAndClose(toBuffered(writer), records.iterator());
+    writeAndClose(toBuffered(writer), records::iterator);
   }
 
   /**
@@ -284,8 +285,9 @@ public final class FixedFormatWriter {
 
   // --- Internal ---
 
-  private void writeAndClose(BufferedWriter bw, Iterator<?> records) {
+  private void writeAndClose(BufferedWriter bw, Supplier<Iterator<?>> source) {
     try (bw) {
+      Iterator<?> records = source.get();
       while (records.hasNext()) {
         bw.write(manager.export(records.next()));
         bw.write(lineSeparator);
