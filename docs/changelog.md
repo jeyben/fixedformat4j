@@ -4,6 +4,18 @@ title: Changelog
 
 # Changelog
 
+## Unreleased
+
+### Bug fixes
+
+Found in the bug hunt in [#182](https://github.com/jeyben/fixedformat4j/issues/182). Exported output is unchanged.
+
+- **Loading a line too short to reach a nested `@Record` field no longer throws `NullPointerException`** —
+  the nested field is now `null`, like every other field type in that situation.
+- **`FixedFormatWriter`/`FixedFormatReader` now close a caller-supplied stream when a later argument
+  (`records`, `charset`, `registry`, `clazz`) is `null`**, honouring their "closed when this method returns"
+  contract; previously the `NullPointerException` left it open.
+
 ## 1.9.1 (2026-06-17)
 
 ### Bug fixes
