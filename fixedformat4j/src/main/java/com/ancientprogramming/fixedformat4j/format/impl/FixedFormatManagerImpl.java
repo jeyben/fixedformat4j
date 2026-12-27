@@ -246,7 +246,11 @@ public class FixedFormatManagerImpl implements FixedFormatManager, FixedFormatIn
       } else if (valueObject == null && NullSupport.isNullValueActive(desc.formatInstructions)) {
         formatted = desc.formatInstructions.getNullValue();
       } else {
-        formatted = ((FixedFormatter<Object>) desc.formatter).format(valueObject, desc.formatInstructions);
+        try {
+          formatted = ((FixedFormatter<Object>) desc.formatter).format(valueObject, desc.formatInstructions);
+        } catch (NumberDoesNotFitException e) {
+          throw e.on(desc.target.getter);
+        }
       }
 
       if (LOG.isDebugEnabled()) {
