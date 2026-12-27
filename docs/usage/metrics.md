@@ -17,12 +17,12 @@ no dependencies — when the module is absent there is zero cost.
 <dependency>
   <groupId>com.ancientprogramming.fixedformat4j</groupId>
   <artifactId>fixedformat4j-micrometer</artifactId>
-  <version>1.9.0</version>
+  <version>1.9.1</version>
 </dependency>
 ```
 
 ```groovy
-implementation 'com.ancientprogramming.fixedformat4j:fixedformat4j-micrometer:1.9.0'
+implementation 'com.ancientprogramming.fixedformat4j:fixedformat4j-micrometer:1.9.1'
 ```
 
 ## Wiring
