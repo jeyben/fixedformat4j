@@ -6,7 +6,7 @@ description: >-
 
 # Changelog
 
-## Unreleased
+## 1.10.0 (unreleased)
 
 ### Bug fixes with changed behaviour
 

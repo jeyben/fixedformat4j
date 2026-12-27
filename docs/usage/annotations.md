@@ -207,6 +207,8 @@ public BigDecimal getAmount() { return amount; }
 
 With `useDecimalDelimiter = true` and length 7: `"012.50"` parses to `12.50`.
 
+**No decimals** (changed in 1.10.0): with `decimals = 0`, no delimiter is written, even when `useDecimalDelimiter = true`. `123` in a 5-wide field is exported as `"00123"`. Up to 1.9.x it was exported as `"0123."`, and a number that filled the field lost its first digit. On those versions, set `useDecimalDelimiter = false` when `decimals = 0`; the output is then the same as in 1.10.0. Data with the old trailing delimiter still loads.
+
 ## @FixedFormatPattern
 
 Configures pattern-based formatting for date fields.
