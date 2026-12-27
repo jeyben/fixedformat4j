@@ -12,6 +12,8 @@ fixedformat4j 1.9.0 is published to **Maven Central**.
 
 - **Java 11 or later** — Java 8 is no longer supported as of version 1.4.0.
 
+Still on Java 8? Use version `1.3.8`, the last release that supports it. The 1.3.x line is not actively maintained and lacks the features added since 1.4.0. See the [changelog](changelog) for details.
+
 ## Add the dependency
 
 Maven Central is the default repository for all three build tools below — no extra repository configuration or authentication is needed.

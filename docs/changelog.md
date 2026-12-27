@@ -758,6 +758,25 @@ No behaviour change for existing annotated record classes, custom formatters, or
 
 ---
 
+## 1.3.8 (2026-12-27)
+
+Maintenance release on the 1.3.x line, for projects that still need Java 8. The 1.3.x line is not
+actively maintained; on Java 11 or later, use the latest release.
+
+### Security
+
+- **`commons-lang` 2.3 replaced with `commons-lang3` 3.22.0** ([#206](https://github.com/jeyben/fixedformat4j/pull/206)) —
+  all `commons-lang` 2.x versions are affected by CVE-2025-48924, with no fix in that line.
+  fixedformat4j only uses `StringUtils`. There are no changes to the fixedformat4j API or to how
+  records are parsed and exported.
+
+### Upgrade note
+
+- **`commons-lang` 2.x is no longer provided transitively** — if your code uses
+  `org.apache.commons.lang.*`, declare that dependency directly or move to `commons-lang3`.
+
+---
+
 ## 1.3.4 (2010-12-14)
 
 ### Bug fixes
