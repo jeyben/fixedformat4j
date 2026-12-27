@@ -6,7 +6,7 @@ description: >-
 
 # Get the latest version of fixedformat4j
 
-fixedformat4j 1.9.2 is published to **Maven Central**.
+fixedformat4j 1.9.3 is published to **Maven Central**.
 
 ## Requirements
 
@@ -28,7 +28,7 @@ Add to your `pom.xml`:
 <dependency>
   <groupId>com.ancientprogramming.fixedformat4j</groupId>
   <artifactId>fixedformat4j</artifactId>
-  <version>1.9.2</version>
+  <version>1.9.3</version>
 </dependency>
 ```
 
@@ -37,13 +37,13 @@ Add to your `pom.xml`:
 Groovy DSL (`build.gradle`):
 
 ```groovy
-implementation 'com.ancientprogramming.fixedformat4j:fixedformat4j:1.9.2'
+implementation 'com.ancientprogramming.fixedformat4j:fixedformat4j:1.9.3'
 ```
 
 Kotlin DSL (`build.gradle.kts`):
 
 ```kotlin
-implementation("com.ancientprogramming.fixedformat4j:fixedformat4j:1.9.2")
+implementation("com.ancientprogramming.fixedformat4j:fixedformat4j:1.9.3")
 ```
 
 ### Ivy
@@ -53,7 +53,7 @@ Add to your `ivy.xml` dependencies block:
 ```xml
 <dependency org="com.ancientprogramming.fixedformat4j"
             name="fixedformat4j"
-            rev="1.9.2"/>
+            rev="1.9.3"/>
 ```
 
 ## Optional: compile-time validation
@@ -67,13 +67,13 @@ rather than the runtime classpath:
   <path>
     <groupId>com.ancientprogramming.fixedformat4j</groupId>
     <artifactId>fixedformat4j-processor</artifactId>
-    <version>1.9.2</version>
+    <version>1.9.3</version>
   </path>
 </annotationProcessorPaths>
 ```
 
 ```groovy
-annotationProcessor 'com.ancientprogramming.fixedformat4j:fixedformat4j-processor:1.9.2'
+annotationProcessor 'com.ancientprogramming.fixedformat4j:fixedformat4j-processor:1.9.3'
 ```
 
 See [Compile-time validation](usage/compile-time-validation) for the full setup options and
@@ -88,12 +88,12 @@ counters, and reader line counters to any Micrometer registry:
 <dependency>
   <groupId>com.ancientprogramming.fixedformat4j</groupId>
   <artifactId>fixedformat4j-micrometer</artifactId>
-  <version>1.9.2</version>
+  <version>1.9.3</version>
 </dependency>
 ```
 
 ```groovy
-implementation 'com.ancientprogramming.fixedformat4j:fixedformat4j-micrometer:1.9.2'
+implementation 'com.ancientprogramming.fixedformat4j:fixedformat4j-micrometer:1.9.3'
 ```
 
 See [Metrics](usage/metrics) for wiring and the full meter list.

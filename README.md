@@ -87,7 +87,7 @@ FixedFormat4J has one way to describe a record: annotations on the Java class it
 
 For an independent comparison, see [fixed-length-converters](https://github.com/wallaceespindola/fixed-length-converters), which benchmarks FixedFormat4J against BeanIO, Camel Bindy, Spring Batch and others on CODA bank files.
 
-## Latest release — 1.9.2 (2026-12-27)
+## Latest release — 1.9.3 (2026-12-27)
 
 See the [Changelog](https://jeyben.github.io/fixedformat4j/changelog) for what's new.
 
@@ -103,20 +103,20 @@ FixedFormat4J is published to **Maven Central**. No repository configuration or 
 <dependency>
   <groupId>com.ancientprogramming.fixedformat4j</groupId>
   <artifactId>fixedformat4j</artifactId>
-  <version>1.9.2</version>
+  <version>1.9.3</version>
 </dependency>
 ```
 
 **Gradle (Groovy DSL)**
 
 ```groovy
-implementation 'com.ancientprogramming.fixedformat4j:fixedformat4j:1.9.2'
+implementation 'com.ancientprogramming.fixedformat4j:fixedformat4j:1.9.3'
 ```
 
 **Gradle (Kotlin DSL)**
 
 ```kotlin
-implementation("com.ancientprogramming.fixedformat4j:fixedformat4j:1.9.2")
+implementation("com.ancientprogramming.fixedformat4j:fixedformat4j:1.9.3")
 ```
 
 **Ivy**
@@ -124,7 +124,7 @@ implementation("com.ancientprogramming.fixedformat4j:fixedformat4j:1.9.2")
 ```xml
 <dependency org="com.ancientprogramming.fixedformat4j"
             name="fixedformat4j"
-            rev="1.9.2"/>
+            rev="1.9.3"/>
 ```
 
 Requires **Java 11 or later**. If you want log output, add an [SLF4J binding](https://www.slf4j.org/manual.html#swapping) such as `logback-classic`; without one the library still works, just silently.
