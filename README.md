@@ -332,6 +332,8 @@ Results are written to `docs/assets/benchmarks/` as JMH JSON.
 3. Run `export JAVA_HOME=$(/usr/libexec/java_home -v 11) && mvn test` to verify everything passes.
 4. Open a pull request against `master`.
 
+Fixing a bug that also affects an older release? Fixes start on the oldest affected maintenance branch and are merged upwards; see [Bug fixes and maintenance branches](CLAUDE.md#bug-fixes-and-maintenance-branches). If you are unsure which branch to use, target `master` and mention the affected versions in the pull request.
+
 Bug reports and feature requests are welcome as [GitHub issues](https://github.com/jeyben/fixedformat4j/issues).
 
 ## License
