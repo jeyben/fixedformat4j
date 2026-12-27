@@ -39,6 +39,8 @@ public @interface FixedFormatNumber {
 
   /**
    * The sign strategy controlling where the sign character is placed in the formatted field.
+   * With {@link Sign#PREPEND} and {@link Sign#APPEND}, the sign always takes one position on export.
+   * A number without a sign in the data is read as positive.
    *
    * @return the {@link Sign} mode; defaults to {@link Sign#NOSIGN}
    */
@@ -46,6 +48,7 @@ public @interface FixedFormatNumber {
 
   /**
    * The character used to represent a positive number when {@link #sign()} is active.
+   * Used on export since 1.10.0; earlier versions always wrote {@code +}.
    *
    * @return the positive sign character; defaults to {@value #DEFAULT_POSITIVE_SIGN}
    */
@@ -53,6 +56,7 @@ public @interface FixedFormatNumber {
 
   /**
    * The character used to represent a negative number when {@link #sign()} is active.
+   * Used on export since 1.10.0; earlier versions always wrote {@code -}.
    *
    * @return the negative sign character; defaults to {@value #DEFAULT_NEGATIVE_SIGN}
    */

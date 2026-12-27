@@ -72,6 +72,8 @@ public String[] getProductCodes() { return productCodes; }
 
 Supported return types for `count > 1`: `T[]` (array), `List`, `LinkedList`, `Set` (loaded as `LinkedHashSet`), `SortedSet` (loaded as `TreeSet`), `Collection`.
 
+If a line ends before the last element, the missing elements are loaded as `null`. Arrays of primitives and `SortedSet` cannot hold `null`, so for those the load throws a `FixedFormatException` (since 1.10.0), which `ParseErrorStrategy` can handle when reading files.
+
 ### Nullable fields
 
 By default a fixed-width field has no concept of null — an all-spaces field loads as an empty string or zero, not `null`. The `nullChar` attribute opts a single field into null-aware handling by designating a sentinel character.
@@ -183,7 +185,7 @@ Configures how numeric fields are signed in their string representation.
 public Integer getBalance() { return balance; }
 ```
 
-Value `−123` is stored as `"-0123"`; value `123` as `"+0123"` (using the default `positiveSign`).
+Value `−123` is stored as `"-0123"`; value `123` as `"+0123"` (using the default `positiveSign`). Since 1.10.0, `positiveSign` and `negativeSign` are also used on export; earlier versions always wrote `+` and `-`.
 
 If the sign is missing in the data, the value is read as a positive number. On export, the sign always takes one position: in a 5-wide field, `"00123"` is written back as `"+0123"`, while `"12345"` can be read but throws a `FixedFormatException` on export, because it does not fit together with a sign.
 

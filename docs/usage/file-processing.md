@@ -419,3 +419,18 @@ FixedFormatReader.builder()
     .excludeLines(line -> line.isBlank() || line.startsWith("#"))
     .build();
 ```
+
+---
+
+## Writing files
+
+`FixedFormatWriter` (since 1.9.0) exports records and writes one line for each:
+
+```java
+FixedFormatWriter writer = FixedFormatWriter.builder().build();
+writer.write(Path.of("employees.txt"), StandardCharsets.ISO_8859_1, employees);
+```
+
+It writes an `Iterable` or a `Stream` of records to a `Path`, `OutputStream` or `Writer`. The target is closed afterwards.
+
+If a record contains a character that the charset does not have, such as `€` in ISO-8859-1, a `FixedFormatIOException` is thrown. Up to 1.9.x this was only the case for a `Path`; with an `OutputStream` the character was replaced by `?`. When you pass your own `Writer`, it decides what happens.

@@ -60,6 +60,7 @@ System.out.println(manager.export(record));
 |-----------------------|--------------|-------------|
 | `false` (default) | `"001250"` | `12.50` |
 | `true` | `"012.50"` | `12.50` |
+| `true` | `"0012.5"` | `12.5` (since 1.10.0, the delimiter's position decides) |
 
 ---
 
