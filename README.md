@@ -70,17 +70,22 @@ For every annotation attribute, type, and advanced option see the [Annotations r
 
 ## Compared to alternatives
 
-|                        | FixedFormat4J              | BeanIO            | FlatWorm          | Manual `substring` |
-|------------------------|----------------------------|-------------------|-------------------|--------------------|
-| Configuration          | Java annotations           | XML schema file   | XML schema file   | none               |
-| External schema file   | no                         | yes               | yes               | no                 |
-| Spring integration     | drop-in `@Bean`            | separate module   | manual            | manual             |
-| Enum support           | built-in (`@FixedFormatEnum`) | built-in       | limited           | manual             |
-| Custom formatters      | yes (`FixedFormatter<T>`)  | yes               | limited           | n/a                |
-| Lombok support         | yes (field annotations)    | no                | no                | no                 |
-| Active maintenance     | yes                        | limited           | no                | n/a                |
+|                         | FixedFormat4J                 | BeanIO                          | FlatWorm                 | Manual `substring` |
+|-------------------------|-------------------------------|---------------------------------|--------------------------|--------------------|
+| Configuration           | Java annotations              | XML, annotations or builder API | XML or annotations       | none               |
+| External schema file    | never                         | optional                        | optional                 | no                 |
+| Spring integration      | drop-in `@Bean`               | no module since 3.x             | manual                   | manual             |
+| Enum support            | built-in (`@FixedFormatEnum`) | built-in                        | limited                  | manual             |
+| Custom formatters       | yes (`FixedFormatter<T>`)     | yes                             | limited                  | n/a                |
+| Lombok support          | yes (field annotations)       | yes (field annotations)         | yes (field annotations)  | n/a                |
+| Java `record` support   | yes (annotated components)    | via builder API                 | no                       | n/a                |
+| Compile-time validation | yes (optional module)         | no                              | no                       | no                 |
+| Micrometer metrics      | yes (optional module)         | no                              | no                       | manual             |
+| Latest activity         | actively released             | 3.2.1 (February 2025)           | last commit October 2022 | n/a                |
 
-FixedFormat4J's annotation-only approach means no external schema files to version, no XML to keep in sync with your Java classes, and no framework-specific integration layer to pull in.
+FixedFormat4J has one way to describe a record: annotations on the Java class itself. There is no schema file to version or keep in sync, and no framework-specific integration layer to pull in. Optional modules add [compile-time validation](https://jeyben.github.io/fixedformat4j/usage/compile-time-validation), which turns layout mistakes into `javac` errors, and [Micrometer metrics](https://jeyben.github.io/fixedformat4j/usage/metrics).
+
+For an independent comparison, see [fixed-length-converters](https://github.com/wallaceespindola/fixed-length-converters), which benchmarks FixedFormat4J against BeanIO, Camel Bindy, Spring Batch and others on CODA bank files.
 
 ## Latest release — 1.9.1 (2026-06-17)
 
