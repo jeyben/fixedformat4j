@@ -91,6 +91,9 @@ Checks that mirror the runtime validation (the same configurations throw a
 | `nullValue` misuse: combined with `nullChar`, length differing from `@Field(length)`, or on a primitive type | `@Field(length = 5, nullValue = "9998")` |
 | `@Field(length = -1)` (rest-of-line) rule violations: non-String type, `count > 1`, explicit `align`/`paddingChar`/`nullChar`/`nullValue`, more than one per record, not the last field by offset, or combined with a fixed `@Record(length)` | `@Field(offset = 1, length = -1) Integer getRest()` |
 
+Since 1.10.0, the pattern and enum checks also cover repeating fields (`count > 1`), both here and at
+runtime. They are applied to the element type, so each slot must be wide enough for the longest value.
+
 Checks **stricter than the runtime** — the 1.8.x runtime tolerates these silently (padding or
 truncating on export, later fields overwriting earlier ones), so enabling the processor can
 turn latent configuration bugs in existing code into compile errors. Runtime behavior is

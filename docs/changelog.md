@@ -6,6 +6,29 @@ description: >-
 
 # Changelog
 
+## 1.10.0 (unreleased)
+
+### Bug fixes with changed behaviour
+
+Found in the bug hunt in [#182](https://github.com/jeyben/fixedformat4j/issues/182). Check these before upgrading.
+
+- **`decimals = 0` with `useDecimalDelimiter = true` no longer loses the first digit** — a delimiter was written
+  even though there were no decimals. In a 5-wide field, `12345` was exported as `2345.` and is now exported as
+  `12345`.
+
+  **The exported text also changes for values that did fit:** `123` was exported as `0123.` and is now `00123`.
+  The number is the same, and data written with the old trailing delimiter still loads. Only fields that combine
+  these two settings are affected. Check any receiving system that expects the trailing delimiter.
+- **Repeating fields (`@Field(count > 1)`) now get the same enum-length and date/time-pattern validation as single
+  fields**, at runtime and in `fixedformat4j-processor`. An enum constant wider than its slot was cut without an
+  error: `ONE` with `length = 2` was exported as `ON`.
+
+  **Stricter:** a record with such a field now fails on the first `load` or `export`, even if the constant that is
+  too long is never used. Widen the field or correct the pattern.
+- **Exporting a nested `@Record` field whose value is a subclass without its own `@Record` now throws
+  `FixedFormatException`** — padding was written in place of the data, without an error. Annotate the subclass, or
+  unwrap the value if it is a proxy.
+
 ## 1.9.3 (2026-12-27)
 
 ### Bug fixes

@@ -119,3 +119,6 @@ Tue Oct 21 00:00:00 CEST 2008
 foo  fubar     098762008-10-21
 ```
 
+## Subclasses and proxies
+
+The class of the nested object itself must be annotated with `@Record`; the annotation is not inherited from a parent class. Since 1.10.0, exporting a nested object whose class lacks the annotation throws a `FixedFormatException`. Up to 1.9.x the field was filled with padding instead, without an error. Annotate the subclass, or unwrap the object first if it is a proxy.
