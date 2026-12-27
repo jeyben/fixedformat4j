@@ -4,7 +4,7 @@ title: Changelog
 
 # Changelog
 
-## Unreleased
+## 1.9.3 (2026-12-27)
 
 ### Bug fixes
 
