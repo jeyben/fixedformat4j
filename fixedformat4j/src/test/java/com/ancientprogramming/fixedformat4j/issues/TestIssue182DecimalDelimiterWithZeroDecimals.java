@@ -18,7 +18,9 @@ package com.ancientprogramming.fixedformat4j.issues;
 import com.ancientprogramming.fixedformat4j.annotation.Align;
 import com.ancientprogramming.fixedformat4j.annotation.Field;
 import com.ancientprogramming.fixedformat4j.annotation.FixedFormatDecimal;
+import com.ancientprogramming.fixedformat4j.annotation.FixedFormatNumber;
 import com.ancientprogramming.fixedformat4j.annotation.Record;
+import com.ancientprogramming.fixedformat4j.annotation.Sign;
 import com.ancientprogramming.fixedformat4j.format.FixedFormatManager;
 import com.ancientprogramming.fixedformat4j.format.impl.FixedFormatManagerImpl;
 import org.junit.jupiter.api.Test;
@@ -32,7 +34,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  * {@code useDecimalDelimiter = true} must not append a trailing delimiter. The stray delimiter made
  * a full-width value one character too long, and right alignment then dropped its leading digit.
  *
- * @since 2.0.0
+ * @since 1.10.0
  */
 public class TestIssue182DecimalDelimiterWithZeroDecimals {
 
@@ -59,6 +61,39 @@ public class TestIssue182DecimalDelimiterWithZeroDecimals {
     assertEquals(new BigDecimal("1234"), loaded.getBigDecimal());
     assertEquals(123d, loaded.getDoubleValue());
     assertEquals(42f, loaded.getFloatValue());
+  }
+
+  @Test
+  public void testNegativeAmountWithLeadingSignKeepsAllDigits() {
+    assertExportsAndLoads("-1234", new LeadingSign182(), new BigDecimal("-1234"));
+  }
+
+  @Test
+  public void testSignedAmountsWithTrailingSignKeepAllDigits() {
+    assertExportsAndLoads("1234-", new TrailingSign182(), new BigDecimal("-1234"));
+    assertExportsAndLoads("1234+", new TrailingSign182(), new BigDecimal("1234"));
+  }
+
+  @Test
+  public void testCustomDelimiterIsNotWrittenEither() {
+    assertExportsAndLoads("12345", new CommaDelimiter182(), new BigDecimal("12345"));
+  }
+
+  @Test
+  public void testRoundedAmountKeepsAllDigits() {
+    assertEquals("12345", manager.export(amount(new CommaDelimiter182(), new BigDecimal("12344.6"))));
+  }
+
+  private void assertExportsAndLoads(String expectedText, Amount182 record, BigDecimal value) {
+    String exported = manager.export(amount(record, value));
+
+    assertEquals(expectedText, exported);
+    assertEquals(value, manager.load(record.getClass(), exported).getAmount());
+  }
+
+  private static Amount182 amount(Amount182 record, BigDecimal value) {
+    record.setAmount(value);
+    return record;
   }
 
   private static Amounts182 amounts(BigDecimal bigDecimal, Double doubleValue, Float floatValue) {
@@ -104,6 +139,54 @@ public class TestIssue182DecimalDelimiterWithZeroDecimals {
 
     public void setFloatValue(Float floatValue) {
       this.floatValue = floatValue;
+    }
+  }
+
+  public abstract static class Amount182 {
+
+    private BigDecimal amount;
+
+    public BigDecimal getAmount() {
+      return amount;
+    }
+
+    public void setAmount(BigDecimal amount) {
+      this.amount = amount;
+    }
+  }
+
+  @Record
+  public static class LeadingSign182 extends Amount182 {
+
+    @Override
+    @Field(offset = 1, length = 5, align = Align.RIGHT, paddingChar = '0')
+    @FixedFormatNumber(sign = Sign.PREPEND)
+    @FixedFormatDecimal(decimals = 0, useDecimalDelimiter = true)
+    public BigDecimal getAmount() {
+      return super.getAmount();
+    }
+  }
+
+  @Record
+  public static class TrailingSign182 extends Amount182 {
+
+    @Override
+    @Field(offset = 1, length = 5, align = Align.RIGHT, paddingChar = '0')
+    @FixedFormatNumber(sign = Sign.APPEND)
+    @FixedFormatDecimal(decimals = 0, useDecimalDelimiter = true)
+    public BigDecimal getAmount() {
+      return super.getAmount();
+    }
+  }
+
+  @Record
+  public static class CommaDelimiter182 extends Amount182 {
+
+    @Override
+    @Field(offset = 1, length = 5, align = Align.RIGHT, paddingChar = '0')
+    @FixedFormatDecimal(decimals = 0, useDecimalDelimiter = true, decimalDelimiter = ',')
+    public BigDecimal getAmount() {
+      return super.getAmount();
     }
   }
 }

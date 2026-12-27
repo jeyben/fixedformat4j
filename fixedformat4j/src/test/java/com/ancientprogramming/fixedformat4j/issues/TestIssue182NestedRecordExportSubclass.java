@@ -31,7 +31,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * without its own {@code @Record} ({@code @Record} is not {@code @Inherited}) must throw, as a
  * top-level export of such a value does, instead of writing padding over the real data.
  *
- * @since 2.0.0
+ * @since 1.10.0
  */
 public class TestIssue182NestedRecordExportSubclass {
 

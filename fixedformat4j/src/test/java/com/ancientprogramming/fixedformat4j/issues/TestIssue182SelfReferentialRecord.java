@@ -29,7 +29,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
  * chain ends in {@code null}. Guards against a class-based recursion check, which would reject the
  * second level of such a chain even though it terminates.
  *
- * @since 2.0.0
+ * @since 1.9.2
  */
 public class TestIssue182SelfReferentialRecord {
 

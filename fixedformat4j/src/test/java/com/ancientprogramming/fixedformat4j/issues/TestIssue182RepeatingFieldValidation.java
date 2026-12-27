@@ -36,7 +36,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * They used to see the raw {@code List} type and skip, so {@code ONE} was silently truncated to
  * {@code ON} on export.
  *
- * @since 2.0.0
+ * @since 1.10.0
  */
 public class TestIssue182RepeatingFieldValidation {
 
