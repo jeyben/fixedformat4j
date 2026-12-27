@@ -190,7 +190,9 @@ public class FixedFormatManagerImpl implements FixedFormatManager, FixedFormatIn
     } else {
       String dataToParse = fetchData(data, desc.formatInstructions, desc.context);
       if (desc.isNestedRecord) {
-        value = dataToParse == null ? null : load(desc.datatype, dataToParse);
+        value = dataToParse == null || NullSupport.isNullSliceOrValue(dataToParse, desc.formatInstructions)
+            ? null
+            : load(desc.datatype, dataToParse);
       } else if (NullSupport.isNullSliceOrValue(dataToParse, desc.formatInstructions)) {
         value = null;
       } else {
@@ -234,21 +236,18 @@ public class FixedFormatManagerImpl implements FixedFormatManager, FixedFormatIn
       }
 
       String formatted;
-      if (valueObject != null && valueObject.getClass().getAnnotation(Record.class) != null) {
-        formatted = export(valueObject);
-      } else if (desc.isNestedRecord && valueObject == null) {
-        formatted = String.valueOf(desc.fieldAnnotation.paddingChar()).repeat(desc.fieldAnnotation.length());
-      } else if (desc.isNestedRecord) {
-        throw new FixedFormatException(format("could not export nested record %s.%s(): runtime class %s is not annotated with @Record",
-            fixedFormatRecord.getClass().getName(), desc.target.getter.getName(), valueObject.getClass().getName()));
-      } else if (valueObject == null && NullSupport.isNullCharActive(desc.formatInstructions)) {
+      if (valueObject == null && NullSupport.isNullCharActive(desc.formatInstructions)) {
         formatted = String.valueOf(desc.formatInstructions.getNullChar()).repeat(desc.formatInstructions.getLength());
       } else if (valueObject == null && NullSupport.isNullValueActive(desc.formatInstructions)) {
         formatted = desc.formatInstructions.getNullValue();
+      } else if (desc.isNestedRecord && valueObject == null) {
+        formatted = String.valueOf(desc.fieldAnnotation.paddingChar()).repeat(desc.fieldAnnotation.length());
+      } else if (desc.isNestedRecord) {
+        formatted = exportNested(fixedFormatRecord, valueObject, desc, descriptors);
       } else {
         try {
           formatted = ((FixedFormatter<Object>) desc.formatter).format(valueObject, desc.formatInstructions);
-        } catch (NumberDoesNotFitException e) {
+        } catch (ValueDoesNotFitException e) {
           throw e.on(desc.target.getter);
         }
       }
@@ -317,6 +316,25 @@ public class FixedFormatManagerImpl implements FixedFormatManager, FixedFormatIn
     }
     String stripped = scanner.stripMethodPrefix(getterName);
     return Character.toLowerCase(stripped.charAt(0)) + stripped.substring(1);
+  }
+
+  private String exportNested(Object fixedFormatRecord, Object nested, FieldDescriptor desc, List<FieldDescriptor> descriptors) {
+    if (nested.getClass().getAnnotation(Record.class) == null) {
+      throw new FixedFormatException(format("could not export nested record %s.%s(): runtime class %s is not annotated with @Record",
+          fixedFormatRecord.getClass().getName(), desc.target.getter.getName(), nested.getClass().getName()));
+    }
+    String exported = export(nested);
+    int fieldEnd = desc.fieldAnnotation.offset() + desc.fieldAnnotation.length();
+    int exportedEnd = desc.fieldAnnotation.offset() + exported.length();
+    boolean overwritesAnotherField = exportedEnd > fieldEnd && descriptors.stream()
+        .filter(other -> other != desc)
+        .mapToInt(other -> other.fieldAnnotation.offset())
+        .anyMatch(offset -> offset >= fieldEnd && offset < exportedEnd);
+    if (overwritesAnotherField) {
+      throw new FixedFormatException(format("could not export nested record %s.%s(): it is %d characters long, but the field length is %d, so it would overwrite the next field",
+          fixedFormatRecord.getClass().getName(), desc.target.getter.getName(), exported.length(), desc.fieldAnnotation.length()));
+    }
+    return exported;
   }
 
   private static void appendData(StringBuilder result, char paddingChar, int offset, String data) {

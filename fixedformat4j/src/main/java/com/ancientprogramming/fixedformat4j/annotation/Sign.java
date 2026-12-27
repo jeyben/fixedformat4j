@@ -55,10 +55,10 @@ public enum Sign {
     public String apply(String value, FormatInstructions instructions) {
       String sign;
       if (value != null && !value.isEmpty() && value.charAt(0) == '-') {
-        sign = "-";
+        sign = signOf(instructions.getFixedFormatNumberData().getNegativeSign());
         value = value.substring(1);
       } else {
-        sign = "+";
+        sign = signOf(instructions.getFixedFormatNumberData().getPositiveSign());
       }
       String result = instructions.getAlignment().apply(value, instructions.getLength(), instructions.getPaddingChar());
       return sign + makeRoomForSign(result, instructions);
@@ -66,17 +66,10 @@ public enum Sign {
 
     /** {@inheritDoc} */
     public String remove(String value, FormatInstructions instructions) {
-      String sign = (value == null || value.isEmpty()) ? "" : String.valueOf(value.charAt(0));
-      String valueWithoutSign = (value == null || value.isEmpty()) ? "" : value.substring(1);
-      String result = instructions.getAlignment().remove(valueWithoutSign, instructions.getPaddingChar());
-      if (!sign.isEmpty() && removeSign(instructions, sign, result)) {
-        sign = "";
+      if (value == null || value.isEmpty()) {
+        return "0";
       }
-
-      if (result.isEmpty()) {
-        result = "0";
-      }
-      return sign + result;
+      return withoutSign(value, value.charAt(0), value.substring(1), instructions);
     }
   },
 
@@ -88,10 +81,10 @@ public enum Sign {
     public String apply(String value, FormatInstructions instructions) {
       String sign;
       if (value != null && !value.isEmpty() && value.charAt(0) == '-') {
-        sign = "-";
+        sign = signOf(instructions.getFixedFormatNumberData().getNegativeSign());
         value = value.substring(1);
       } else {
-        sign = "+";
+        sign = signOf(instructions.getFixedFormatNumberData().getPositiveSign());
       }
       String result = instructions.getAlignment().apply(value, instructions.getLength(), instructions.getPaddingChar());
       return makeRoomForSign(result, instructions) + sign;
@@ -99,16 +92,11 @@ public enum Sign {
     }
     /** {@inheritDoc} */
     public String remove(String value, FormatInstructions instructions) {
-      String sign = (value == null || value.isEmpty()) ? "" : String.valueOf(value.charAt(value.length() - 1));
-      String valueWithoutSign = (value == null || value.isEmpty()) ? "" : value.substring(0, value.length() - 1);
-      String result = instructions.getAlignment().remove(valueWithoutSign, instructions.getPaddingChar());
-      if (!sign.isEmpty() && removeSign(instructions, sign, result)) {
-        sign = "";
+      if (value == null || value.isEmpty()) {
+        return "0";
       }
-      if (result.isEmpty()) {
-        result = "0";
-      }
-      return sign + result;
+      int last = value.length() - 1;
+      return withoutSign(value, value.charAt(last), value.substring(0, last), instructions);
     }
   };
 
@@ -125,16 +113,28 @@ public enum Sign {
     return aligned.substring(1);
   }
 
+  private static String signOf(char sign) {
+    return String.valueOf(sign);
+  }
+
   /**
-   * Remove sign in three cases:
-   * 1. positive sign
-   * 2. the unsigned value is empty (can happen if paddingchar is 0 and the value is zero)
-   * 3. the unsigned value is 0 (can happen if paddingchar isn't 0 and the value is zero)
+   * Returns the number with a leading '-' when it is negative, whatever sign character the data uses.
+   * A digit in the sign position that is not a configured sign means that the sign is missing; the
+   * whole value is then the number. Zero never keeps a sign, and any other unknown character is kept
+   * in front of the number so that parsing it fails.
    */
-  private static boolean removeSign(FormatInstructions instructions, String sign, String valueWithoutSign) {
-    return instructions.getFixedFormatNumberData().getPositiveSign().equals(sign.charAt(0)) ||
-        valueWithoutSign.isEmpty() ||
-        "0".equals(valueWithoutSign);
+  private static String withoutSign(String value, char sign, String unsigned, FormatInstructions instructions) {
+    boolean positive = instructions.getFixedFormatNumberData().getPositiveSign().equals(sign);
+    boolean negative = instructions.getFixedFormatNumberData().getNegativeSign().equals(sign);
+    boolean signIsMissing = !positive && !negative && Character.isDigit(sign);
+    String number = instructions.getAlignment().remove(signIsMissing ? value : unsigned, instructions.getPaddingChar());
+    if (number.isEmpty() || "0".equals(number)) {
+      return "0";
+    }
+    if (positive || signIsMissing) {
+      return number;
+    }
+    return (negative ? '-' : sign) + number;
   }
 
 

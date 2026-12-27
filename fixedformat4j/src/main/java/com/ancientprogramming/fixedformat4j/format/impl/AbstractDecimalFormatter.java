@@ -15,6 +15,8 @@
  */
 package com.ancientprogramming.fixedformat4j.format.impl;
 
+import com.ancientprogramming.fixedformat4j.format.data.FixedFormatNumberData;
+import com.ancientprogramming.fixedformat4j.annotation.Sign;
 import com.ancientprogramming.fixedformat4j.format.FormatInstructions;
 import com.ancientprogramming.fixedformat4j.format.data.FixedFormatDecimalData;
 import org.slf4j.Logger;
@@ -67,32 +69,40 @@ public abstract class AbstractDecimalFormatter<T extends Number> extends Abstrac
   }
 
   protected String getStringToConvert(String string, FormatInstructions instructions) {
-    String toConvert = string;
-    boolean useDecimalDelimiter = instructions.getFixedFormatDecimalData().isUseDecimalDelimiter();
-    if (useDecimalDelimiter) {
-      char delimiter = instructions.getFixedFormatDecimalData().getDecimalDelimiter();
-      toConvert = removeChar(toConvert, delimiter);
-    }
+    String number = string;
     boolean applyNegativeSign = false;
-    final Character negativeSignChar = instructions.getFixedFormatNumberData().getNegativeSign();
-    if (negativeSignChar != null && toConvert.startsWith(negativeSignChar.toString())) {
-      toConvert = toConvert.substring(1);
+    final Character negativeSignChar = negativeSign(instructions);
+    if (negativeSignChar != null && number.startsWith(negativeSignChar.toString())) {
+      number = number.substring(1);
       applyNegativeSign = true;
     }
+    String converted = placeDecimalPoint(number, instructions.getFixedFormatDecimalData());
+    return applyNegativeSign ? "-".concat(converted) : converted;
+  }
 
-    int decimals = instructions.getFixedFormatDecimalData().getDecimals();
-    final boolean theZeroString = isAllZeros(toConvert);
-    if (decimals > 0 && !theZeroString) {
-      if (toConvert.length() < decimals) {
-        toConvert = "0".repeat(decimals - toConvert.length()) + toConvert;
-      }
-      int pivot = toConvert.length() - decimals;
-      toConvert = toConvert.substring(0, pivot) + '.' + toConvert.substring(pivot);
+  /** {@link Sign} hands a negative number over with a leading '-', whatever sign character the data uses. */
+  private static Character negativeSign(FormatInstructions instructions) {
+    FixedFormatNumberData numberData = instructions.getFixedFormatNumberData();
+    return numberData.getSigning() == Sign.NOSIGN ? numberData.getNegativeSign() : Character.valueOf('-');
+  }
+
+  private static String placeDecimalPoint(String number, FixedFormatDecimalData decimalData) {
+    char delimiter = decimalData.getDecimalDelimiter();
+    boolean hasDelimiter = decimalData.isUseDecimalDelimiter() && number.indexOf(delimiter) >= 0;
+    String digits = hasDelimiter ? removeChar(number, delimiter) : number;
+    int decimals = decimalData.getDecimals();
+    if (digits.isEmpty() && hasDelimiter || isAllZeros(digits)) {
+      return digits;
     }
-    if (applyNegativeSign) {
-      toConvert = "-".concat(toConvert);
+    if (hasDelimiter) {
+      return number.replace(delimiter, '.');
     }
-    return toConvert;
+    if (decimals <= 0) {
+      return digits;
+    }
+    String padded = digits.length() < decimals ? "0".repeat(decimals - digits.length()) + digits : digits;
+    int pivot = padded.length() - decimals;
+    return padded.substring(0, pivot) + '.' + padded.substring(pivot);
   }
 
   private static boolean isAllZeros(String s) {

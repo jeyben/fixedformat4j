@@ -85,11 +85,25 @@ public class TestFixedFormatManagerImpl {
   @Test
   public void testExportNestedRecordObject() {
     MyRecord myRecord = createMyRecord();
-    MyOtherRecord myOtherRecord = new MyOtherRecord(myRecord);
-    assertEquals(MY_RECORD_DATA, manager.export(myOtherRecord), "wrong record exported");
+    OuterRecord outerRecord = new OuterRecord(myRecord);
+    assertEquals(MY_RECORD_DATA, manager.export(outerRecord), "wrong record exported");
 
-    myOtherRecord = new MyOtherRecord((MyRecord) null);
-    assertEquals("", manager.export(myOtherRecord), "wrong record exported");
+    outerRecord = new OuterRecord(null);
+    assertEquals("", manager.export(outerRecord), "wrong record exported");
+  }
+
+  @Record
+  public static class OuterRecord {
+    private final MyRecord myRecord;
+
+    public OuterRecord(MyRecord myRecord) {
+      this.myRecord = myRecord;
+    }
+
+    @Field(offset = 1, length = 0)
+    public MyRecord getMyRecord() {
+      return myRecord;
+    }
   }
 
   private MyRecord createMyRecord() {

@@ -16,21 +16,32 @@
 package com.ancientprogramming.fixedformat4j.format.impl;
 
 import com.ancientprogramming.fixedformat4j.exception.FixedFormatException;
+import com.ancientprogramming.fixedformat4j.format.FormatInstructions;
 
 import java.lang.reflect.Method;
 
 import static java.lang.String.format;
 
 /**
- * Signals that a number has more characters than its field can hold. Formatters do not know which
+ * Signals that a value has more characters than its field can hold. Formatters do not know which
  * field they write, so the export code adds the getter with {@link #on(Method)}.
  *
  * @since 1.10.0
  */
-class NumberDoesNotFitException extends FixedFormatException {
+class ValueDoesNotFitException extends FixedFormatException {
 
-  NumberDoesNotFitException(Object value, int needed, int length) {
+  ValueDoesNotFitException(Object value, int needed, int length) {
     super(format("%s does not fit: %d characters needed, but the field length is %d", value, needed, length));
+  }
+
+  /**
+   * Aligns {@code text} in its field, or throws when it is longer than the field.
+   */
+  static String alignOrThrow(Object value, String text, FormatInstructions instructions) {
+    if (text != null && text.length() > instructions.getLength()) {
+      throw new ValueDoesNotFitException(value, text.length(), instructions.getLength());
+    }
+    return instructions.getAlignment().apply(text, instructions.getLength(), instructions.getPaddingChar());
   }
 
   FixedFormatException on(Method getter) {
