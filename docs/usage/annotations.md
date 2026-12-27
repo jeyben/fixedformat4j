@@ -185,7 +185,7 @@ public Integer getBalance() { return balance; }
 
 Value `−123` is stored as `"-0123"`; value `123` as `"+0123"` (using the default `positiveSign`).
 
-If the sign is missing in the data, the value is read as a positive number.
+If the sign is missing in the data, the value is read as a positive number. On export, the sign always takes one position: in a 5-wide field, `"00123"` is written back as `"+0123"`, while `"12345"` can be read but throws a `FixedFormatException` on export, because it does not fit together with a sign.
 
 ## @FixedFormatDecimal
 

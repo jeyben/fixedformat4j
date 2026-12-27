@@ -5,12 +5,14 @@ import com.ancientprogramming.fixedformat4j.annotation.Field;
 import com.ancientprogramming.fixedformat4j.annotation.FixedFormatNumber;
 import com.ancientprogramming.fixedformat4j.annotation.Record;
 import com.ancientprogramming.fixedformat4j.annotation.Sign;
+import com.ancientprogramming.fixedformat4j.exception.FixedFormatException;
 import com.ancientprogramming.fixedformat4j.format.FixedFormatManager;
 import com.ancientprogramming.fixedformat4j.format.impl.FixedFormatManagerImpl;
 import org.junit.jupiter.api.Test;
 import java.math.BigDecimal;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
  * Configured sign characters are used in both directions, and a number without a sign keeps its digits in order.
@@ -61,6 +63,18 @@ public class TestSignCharacters {
     assertEquals(120, manager.load(Appended.class, "00120").getValue());
     assertEquals(1, manager.load(Appended.class, "00001").getValue());
     assertEquals(0, manager.load(Appended.class, "00000").getValue());
+  }
+
+  @Test
+  public void testNumberWithoutSignIsReadButOnlyWrittenBackWhenTheSignFits() {
+    Prepended full = manager.load(Prepended.class, "12345");
+    Appended fullAppended = manager.load(Appended.class, "12345");
+
+    assertEquals(12345, full.getValue());
+    assertThrows(FixedFormatException.class, () -> manager.export(full));
+    assertThrows(FixedFormatException.class, () -> manager.export(fullAppended));
+    assertEquals("+0123", manager.export(manager.load(Prepended.class, "00123")));
+    assertEquals("0123+", manager.export(manager.load(Appended.class, "00123")));
   }
 
   @Test
