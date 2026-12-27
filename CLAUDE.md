@@ -96,6 +96,42 @@ All workflows must use Node.js 24 compatible actions (Node.js 20 is removed from
 - The default formatter (`ByTypeFormatter`) is chosen automatically from the getter's return type; specify `formatter=` on `@Field` only when overriding.
 - Tests live in `fixedformat4j/src/test/java/` and use JUnit 5 (Jupiter). Issue-specific regression tests are under `issues/` sub-package. Tests that need JDK 16+ syntax (e.g. Java records) live in `fixedformat4j/src/test/java17/`, compiled only on JDK 17+ via the auto-activated `jdk17-tests` profile.
 
+## Bug fixes and maintenance branches
+
+Fix a bug on the **oldest maintained branch that has it**, then merge upwards one branch at a time:
+
+`1_7_bugfix` → `1_8_bugfix` → `1_9_bugfix` → `master`
+
+New features go to `master` only.
+
+**Choosing the version:**
+- **Patch** (e.g. 1.9.2): fixes that leave exported output unchanged and do not make working records fail.
+- **Minor** (e.g. 1.10.0): new features, any fix that changes exported output, and stricter validation. These go to `master` only and are not merged into the `*_bugfix` branches. State the change with a before and after example in the changelog.
+- **Major** (2.0.0): only when the maintainer decides on a real major release.
+
+**Before fixing:**
+1. Write the failing test, then run it on each maintained branch to find the oldest one affected. Do not assume the bug is only on `master`.
+2. Tell the maintainer which versions are affected and confirm the starting branch. Fixing on `master` only is a valid choice, but it must be a deliberate one.
+
+**Fixing and merging up:**
+1. Branch from the oldest affected branch (`fix/<issue>-<slug>`) and open the PR against that branch.
+2. For each newer branch, create `forwardport/<issue>-to-<target>` (e.g. `forwardport/161-to-1_8`) from the target, merge the older branch into it, and open a PR against the target. Never skip a branch.
+3. Merge these PRs with a **merge commit**, never squash or rebase. Git otherwise forgets what has been merged, and the next merge-up conflicts again.
+4. **A merge must never change the target branch's version.** Every module pom, and every dependency between the modules, keeps the version it had on the target before the merge (e.g. `1_8_bugfix` stays on `1.8.x-SNAPSHOT` when `1_7_bugfix` is merged in). Check this even when git reports no conflicts. Before opening the PR, this must show no version changes, and is normally empty:
+   ```bash
+   git diff origin/<target> -- '*pom.xml'
+   ```
+   Versions change only in release-prep and snapshot-bump PRs on the branch itself.
+5. Resolve other conflicts by keeping the target's build and workflow setup. Take only the fix, its tests and its changelog entry.
+6. Run the full test suite on every branch. The code differs between versions, so a clean merge does not prove the fix works. From 1.9 on, also mirror validation changes in `fixedformat4j-processor`.
+
+**Releasing:** release from each affected `*_bugfix` branch, oldest first. Only the newest version is marked as latest on GitHub. Add a changelog entry for every released version to `docs/changelog.md` on `master`, because the website is built only from there.
+
+**Exceptions:**
+- `1_3_bugfix` is a separate Java 8 line with its own build setup and is not actively maintained. Never merge it upwards; port a fix by hand (cherry-pick) if one is needed.
+- If a fix has already landed on `master`, backport it with `git cherry-pick -x` to the oldest affected branch, then merge upwards as above. Never merge `master` down into a maintenance branch.
+- Do not merge upwards just to tidy the history. Version bumps and other housekeeping come along with the next real fix.
+
 ## Framework-breaking changes — consider twice
 
 This is a public library. Any change that alters observable behavior for consumers must be treated as a breaking-change candidate and handled with extra care. This section applies **both when implementing and when reviewing PRs** — the `/code-review` workflow should use the list below as an explicit checklist and flag every item it finds.

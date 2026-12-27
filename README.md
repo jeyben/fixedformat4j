@@ -70,19 +70,24 @@ For every annotation attribute, type, and advanced option see the [Annotations r
 
 ## Compared to alternatives
 
-|                        | FixedFormat4J              | BeanIO            | FlatWorm          | Manual `substring` |
-|------------------------|----------------------------|-------------------|-------------------|--------------------|
-| Configuration          | Java annotations           | XML schema file   | XML schema file   | none               |
-| External schema file   | no                         | yes               | yes               | no                 |
-| Spring integration     | drop-in `@Bean`            | separate module   | manual            | manual             |
-| Enum support           | built-in (`@FixedFormatEnum`) | built-in       | limited           | manual             |
-| Custom formatters      | yes (`FixedFormatter<T>`)  | yes               | limited           | n/a                |
-| Lombok support         | yes (field annotations)    | no                | no                | no                 |
-| Active maintenance     | yes                        | limited           | no                | n/a                |
+|                         | FixedFormat4J                 | BeanIO                          | FlatWorm                 | Manual `substring` |
+|-------------------------|-------------------------------|---------------------------------|--------------------------|--------------------|
+| Configuration           | Java annotations              | XML, annotations or builder API | XML or annotations       | none               |
+| External schema file    | never                         | optional                        | optional                 | no                 |
+| Spring integration      | drop-in `@Bean`               | no module since 3.x             | manual                   | manual             |
+| Enum support            | built-in (`@FixedFormatEnum`) | built-in                        | limited                  | manual             |
+| Custom formatters       | yes (`FixedFormatter<T>`)     | yes                             | limited                  | n/a                |
+| Lombok support          | yes (field annotations)       | yes (field annotations)         | yes (field annotations)  | n/a                |
+| Java `record` support   | yes (annotated components)    | via builder API                 | no                       | n/a                |
+| Compile-time validation | yes (optional module)         | no                              | no                       | no                 |
+| Micrometer metrics      | yes (optional module)         | no                              | no                       | manual             |
+| Latest activity         | actively released             | 3.2.1 (February 2025)           | last commit October 2022 | n/a                |
 
-FixedFormat4J's annotation-only approach means no external schema files to version, no XML to keep in sync with your Java classes, and no framework-specific integration layer to pull in.
+FixedFormat4J has one way to describe a record: annotations on the Java class itself. There is no schema file to version or keep in sync, and no framework-specific integration layer to pull in. Optional modules add [compile-time validation](https://jeyben.github.io/fixedformat4j/usage/compile-time-validation), which turns layout mistakes into `javac` errors, and [Micrometer metrics](https://jeyben.github.io/fixedformat4j/usage/metrics).
 
-## Latest release — 1.9.1 (2026-06-17)
+For an independent comparison, see [fixed-length-converters](https://github.com/wallaceespindola/fixed-length-converters), which benchmarks FixedFormat4J against BeanIO, Camel Bindy, Spring Batch and others on CODA bank files.
+
+## Latest release — 1.9.3 (2026-12-27)
 
 See the [Changelog](https://jeyben.github.io/fixedformat4j/changelog) for what's new.
 
@@ -98,20 +103,20 @@ FixedFormat4J is published to **Maven Central**. No repository configuration or 
 <dependency>
   <groupId>com.ancientprogramming.fixedformat4j</groupId>
   <artifactId>fixedformat4j</artifactId>
-  <version>1.9.1</version>
+  <version>1.9.3</version>
 </dependency>
 ```
 
 **Gradle (Groovy DSL)**
 
 ```groovy
-implementation 'com.ancientprogramming.fixedformat4j:fixedformat4j:1.9.1'
+implementation 'com.ancientprogramming.fixedformat4j:fixedformat4j:1.9.3'
 ```
 
 **Gradle (Kotlin DSL)**
 
 ```kotlin
-implementation("com.ancientprogramming.fixedformat4j:fixedformat4j:1.9.1")
+implementation("com.ancientprogramming.fixedformat4j:fixedformat4j:1.9.3")
 ```
 
 **Ivy**
@@ -119,7 +124,7 @@ implementation("com.ancientprogramming.fixedformat4j:fixedformat4j:1.9.1")
 ```xml
 <dependency org="com.ancientprogramming.fixedformat4j"
             name="fixedformat4j"
-            rev="1.9.1"/>
+            rev="1.9.3"/>
 ```
 
 Requires **Java 11 or later**. If you want log output, add an [SLF4J binding](https://www.slf4j.org/manual.html#swapping) such as `logback-classic`; without one the library still works, just silently.
@@ -326,6 +331,8 @@ Results are written to `docs/assets/benchmarks/` as JMH JSON.
 2. **Write a failing test first** — TDD is required; see [CLAUDE.md](CLAUDE.md) for the full workflow.
 3. Run `export JAVA_HOME=$(/usr/libexec/java_home -v 11) && mvn test` to verify everything passes.
 4. Open a pull request against `master`.
+
+Fixing a bug that also affects an older release? Fixes start on the oldest affected maintenance branch and are merged upwards; see [Bug fixes and maintenance branches](CLAUDE.md#bug-fixes-and-maintenance-branches). If you are unsure which branch to use, target `master` and mention the affected versions in the pull request.
 
 Bug reports and feature requests are welcome as [GitHub issues](https://github.com/jeyben/fixedformat4j/issues).
 

@@ -8,15 +8,48 @@ description: >-
 
 ## Unreleased
 
+### Bug fixes with changed behaviour
+
+Found in the bug hunt in [#182](https://github.com/jeyben/fixedformat4j/issues/182). Check these before upgrading.
+
+- **`decimals = 0` with `useDecimalDelimiter = true` no longer loses the first digit** — a delimiter was written
+  even though there were no decimals. In a 5-wide field, `12345` was exported as `2345.` and is now exported as
+  `12345`.
+
+  **The exported text also changes for values that did fit:** `123` was exported as `0123.` and is now `00123`.
+  The number is the same, and data written with the old trailing delimiter still loads. Only fields that combine
+  these two settings are affected. Check any receiving system that expects the trailing delimiter.
+- **Repeating fields (`@Field(count > 1)`) now get the same enum-length and date/time-pattern validation as single
+  fields**, at runtime and in `fixedformat4j-processor`. An enum constant wider than its slot was cut without an
+  error: `ONE` with `length = 2` was exported as `ON`.
+
+  **Stricter:** a record with such a field now fails on the first `load` or `export`, even if the constant that is
+  too long is never used. Widen the field or correct the pattern.
+- **Exporting a nested `@Record` field whose value is a subclass without its own `@Record` now throws
+  `FixedFormatException`** — padding was written in place of the data, without an error. Annotate the subclass, or
+  unwrap the value if it is a proxy.
+
+## 1.9.3 (2026-12-27)
+
 ### Bug fixes
 
-Found in the bug hunt in [#182](https://github.com/jeyben/fixedformat4j/issues/182).
+- **`FixedFormatWriter` now closes its output when the records fail to supply an iterator**
+  ([#182](https://github.com/jeyben/fixedformat4j/issues/182)) — for example when a `Stream` has already been
+  consumed. The writer, output stream or file was left open; it is now closed before the exception reaches the
+  caller, as documented. Exported output is unchanged. Reported by
+  [xujiantop-crypto](https://github.com/xujiantop-crypto).
 
-- **Loading a line too short to reach a nested `@Record` field no longer throws `NullPointerException`** — the nested field is now `null`, like every other field type in that situation.
-- **`decimals = 0` with `useDecimalDelimiter = true` no longer exports a trailing delimiter** — `12345` in a 5-wide field exported as `"2345."` (leading digit lost) and now exports as `"12345"`; data written with the old trailing delimiter still loads. *Export output changes for this annotation combination.*
-- **Repeating fields (`@Field(count > 1)`) now get the enum-length and date/time-pattern validation that single fields get**, at runtime and in `fixedformat4j-processor` — an enum constant wider than the slot (e.g. `ONE` in `length = 2`) was silently truncated to a different constant (`ON`) on export. *Stricter: such records now fail fast instead of loading.*
-- **Exporting a nested `@Record` field whose value is a subclass without its own `@Record` now throws `FixedFormatException`** instead of silently writing padding over the real data — consistent with exporting such a value at top level. *Previously silent, now an exception.*
-- **`FixedFormatWriter`/`FixedFormatReader` now close a caller-supplied stream when a later argument (`records`, `charset`, `registry`, `clazz`) is `null`**, honouring their "closed when this method returns" contract; previously the `NullPointerException` left it open.
+## 1.9.2 (2026-12-27)
+
+### Bug fixes
+
+Found in the bug hunt in [#182](https://github.com/jeyben/fixedformat4j/issues/182). Exported output is unchanged.
+
+- **Loading a line too short to reach a nested `@Record` field no longer throws `NullPointerException`** —
+  the nested field is now `null`, like every other field type in that situation.
+- **`FixedFormatWriter`/`FixedFormatReader` now close a caller-supplied stream when a later argument
+  (`records`, `charset`, `registry`, `clazz`) is `null`**, honouring their "closed when this method returns"
+  contract; previously the `NullPointerException` left it open.
 
 ## 1.9.1 (2026-06-17)
 
@@ -767,6 +800,25 @@ No behaviour change for existing annotated record classes, custom formatters, or
 ### Documentation
 
 - Added Quick Start guide, Examples page, and an enriched Annotations reference.
+
+---
+
+## 1.3.8 (2026-12-27)
+
+Maintenance release on the 1.3.x line, for projects that still need Java 8. The 1.3.x line is not
+actively maintained; on Java 11 or later, use the latest release.
+
+### Security
+
+- **`commons-lang` 2.3 replaced with `commons-lang3` 3.22.0** ([#206](https://github.com/jeyben/fixedformat4j/pull/206)) —
+  all `commons-lang` 2.x versions are affected by CVE-2025-48924, with no fix in that line.
+  fixedformat4j only uses `StringUtils`. There are no changes to the fixedformat4j API or to how
+  records are parsed and exported.
+
+### Upgrade note
+
+- **`commons-lang` 2.x is no longer provided transitively** — if your code uses
+  `org.apache.commons.lang.*`, declare that dependency directly or move to `commons-lang3`.
 
 ---
 
