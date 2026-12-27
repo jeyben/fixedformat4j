@@ -45,7 +45,9 @@ public class LocalDateFormatter extends AbstractPatternFormatter<LocalDate> {
     }
     String pattern = instructions.getFixedFormatPatternData().getPattern();
     try {
-      return LocalDate.parse(string, formatterForPattern(pattern));
+      LocalDate date = LocalDate.parse(string, formatterForPattern(pattern));
+      DateExistence.assertDayExists(string, formatterForPattern(pattern), date);
+      return date;
     } catch (DateTimeParseException e) {
       throw new FixedFormatException(String.format("Could not parse value[%s] by pattern[%s] to %s", string, pattern, LocalDate.class.getName()), e);
     }

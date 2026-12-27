@@ -49,6 +49,7 @@ Example: a 5-character field with value `"Hi"` is stored as `"Hi   "` with `LEFT
 ### Values longer than the field
 
 - **Numbers** (since 1.10.0): exporting a number that does not fit throws a `FixedFormatException`. Decimals, a decimal delimiter and a sign all take up positions: `-123.45` with a delimiter and a sign needs `length = 7`. Leading zeros may be dropped, because the number stays the same. Up to 1.9.x the number was cut without an error, so `123456` in a 5-wide field was exported as `23456`.
+- **Dates and booleans** (since 1.10.0) follow the same rule: a formatted value that is longer than the field throws a `FixedFormatException`.
 - **Text** is cut to the field length: the end is dropped with `Align.LEFT`, the beginning with `Align.RIGHT`.
 
 ### Repeating fields
@@ -170,7 +171,7 @@ Configures how numeric fields are signed in their string representation.
 
 | Value | Behaviour | Example (value −123, length 5) |
 |-------|-----------|-------------------------------|
-| `Sign.NOSIGN` (default) | No sign character; alignment handles padding | `"  123"` (negative values stored as positive) |
+| `Sign.NOSIGN` (default) | No sign character; alignment handles padding | `" -123"` (a minus sign is kept, a plus sign is never written) |
 | `Sign.PREPEND` | Sign character placed before the digits | `"-0123"` |
 | `Sign.APPEND` | Sign character placed after the digits | `"0123-"` |
 
@@ -183,6 +184,8 @@ public Integer getBalance() { return balance; }
 ```
 
 Value `−123` is stored as `"-0123"`; value `123` as `"+0123"` (using the default `positiveSign`).
+
+If the sign is missing in the data, the value is read as a positive number.
 
 ## @FixedFormatDecimal
 
@@ -210,13 +213,15 @@ public BigDecimal getAmount() { return amount; }
 | `"001250"` | `12.50` |
 | `"000099"` | `0.99` |
 
-With `useDecimalDelimiter = true` and length 7: `"012.50"` parses to `12.50`.
+With `useDecimalDelimiter = true` and length 6: `"012.50"` parses to `12.50`. Since 1.10.0, the delimiter's position in the data decides, so `"0012.5"` parses to `12.5`. If the data has no delimiter, the last `decimals` digits are the fraction.
 
 **No decimals** (changed in 1.10.0): with `decimals = 0`, no delimiter is written, even when `useDecimalDelimiter = true`. `123` in a 5-wide field is exported as `"00123"`. Up to 1.9.x it was exported as `"0123."`, and a number that filled the field lost its first digit. On those versions, set `useDecimalDelimiter = false` when `decimals = 0`; the output is then the same as in 1.10.0. Data with the old trailing delimiter still loads.
 
 ## @FixedFormatPattern
 
 Configures pattern-based formatting for date fields.
+
+Since 1.10.0, a date that does not exist, such as 31 February, throws a `FixedFormatException` on load. If a file uses `00000000` for "no date", set `nullChar = '0'` on the field to load it as `null`.
 
 | Attribute | Type | Required | Default | Description |
 |-----------|------|----------|---------|-------------|

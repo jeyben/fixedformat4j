@@ -71,7 +71,7 @@ public abstract class AbstractNumberFormatter<T> extends AbstractFixedFormatter<
     if (excess <= 0 || isZero(unsigned) || onlyLeadingZerosAreCut(unsigned, excess, instructions)) {
       return;
     }
-    throw new NumberDoesNotFitException(obj, needed, instructions.getLength());
+    throw new ValueDoesNotFitException(obj, needed, instructions.getLength());
   }
 
   private static boolean isZero(String number) {

@@ -55,7 +55,7 @@ import static org.junit.jupiter.params.provider.Arguments.arguments;
  * <ul>
  *   <li>Exact-fit: {@code (pattern, input, expectedString)}
  *   <li>Alignment: {@code (alignment, paddingChar, pattern, fieldLength, input, expectedString)}
- *   <li>Too-short: {@code (alignment, paddingChar, pattern, fieldLength, input, expectedTruncated)}
+ *   <li>Too-short: {@code (alignment, paddingChar, pattern, fieldLength, input, truncated)}
  * </ul>
  */
 public class TestDatePatternFormatting {
@@ -241,8 +241,8 @@ public class TestDatePatternFormatting {
 
   // =========================================================================
   // Field-too-short cases (field < pattern output length)
-  // Format silently truncates; parse throws FixedFormatException.
-  // Row schema: (alignment, paddingChar, pattern, fieldLength, input, expectedTruncated)
+  // Both format and parse throw FixedFormatException.
+  // Row schema: (alignment, paddingChar, pattern, fieldLength, input, truncated)
   // =========================================================================
 
   // -------------------------------------------------------------------------
@@ -251,7 +251,7 @@ public class TestDatePatternFormatting {
 
   static Stream<Arguments> localDateTooShortCases() {
     return Stream.of(
-        // alignment   pad   pattern        fieldLen  input                     expectedTruncated
+        // alignment   pad   pattern        fieldLen  input                     truncated
         arguments(Align.LEFT,  ' ', "yyyyMMdd",   6, LocalDate.of(2026,  4, 10), "202604"),
         arguments(Align.RIGHT, ' ', "yyyyMMdd",   6, LocalDate.of(2026,  4, 10), "260410"),
         arguments(Align.LEFT,  ' ', "yyyy-MM-dd", 7, LocalDate.of(2026,  4, 10), "2026-04")
@@ -260,43 +260,37 @@ public class TestDatePatternFormatting {
 
   @ParameterizedTest(name = "[{index}] LocalDate too-short {0} pad=''{1}'' pattern=''{2}'' len={3}")
   @MethodSource("localDateTooShortCases")
-  void localDateFormatTruncatesAndParseTooShortThrowsException(
+  void localDateTooShortForPatternIsRejected(
       Align alignment, char padding, String pattern, int fieldLength,
-      LocalDate input, String expectedTruncated) {
+      LocalDate input, String truncated) {
     LocalDateFormatter formatter = new LocalDateFormatter();
     FormatInstructions instr = instructions(fieldLength, alignment, padding, pattern);
     assertAll(
-        () -> assertEquals(expectedTruncated, formatter.format(input, instr)),
-        () -> assertThrows(FixedFormatException.class, () -> formatter.parse(expectedTruncated, instr))
+        () -> assertThrows(FixedFormatException.class, () -> formatter.format(input, instr)),
+        () -> assertThrows(FixedFormatException.class, () -> formatter.parse(truncated, instr))
     );
   }
 
   // -------------------------------------------------------------------------
-  // Date — too short (format truncation only)
-  //
-  // SimpleDateFormat is lenient by default, so parsing a re-padded truncated
-  // string may succeed (interpreting out-of-range components leniently) rather
-  // than throwing FixedFormatException. We therefore only assert the format
-  // direction here; the no-exception parse outcome is an accepted behaviour of
-  // SimpleDateFormat and is not verified.
+  // Date — too short
   // -------------------------------------------------------------------------
 
   static Stream<Arguments> dateTooShortCases() {
     return Stream.of(
-        // alignment   pad   pattern      fieldLen  input                 expectedTruncated
-        arguments(Align.LEFT,  ' ', "yyyyMMdd", 6, dateOf(2026, 4, 10), "202604"),
-        arguments(Align.RIGHT, ' ', "yyyyMMdd", 6, dateOf(2026, 4, 10), "260410")
+        // alignment   pad   pattern      fieldLen  input                 truncated
+        arguments(Align.LEFT,  ' ', "yyyyMMdd", 6, dateOf(2026, 4, 10)),
+        arguments(Align.RIGHT, ' ', "yyyyMMdd", 6, dateOf(2026, 4, 10))
     );
   }
 
   @ParameterizedTest(name = "[{index}] Date too-short format {0} pad=''{1}'' pattern=''{2}'' len={3}")
   @MethodSource("dateTooShortCases")
-  void dateFormatTruncatesWhenFieldTooShort(
+  void dateTooShortForPatternIsRejected(
       Align alignment, char padding, String pattern, int fieldLength,
-      Date input, String expectedTruncated) {
+      Date input) {
     DateFormatter formatter = new DateFormatter();
     FormatInstructions instr = instructions(fieldLength, alignment, padding, pattern);
-    assertEquals(expectedTruncated, formatter.format(input, instr));
+    assertThrows(FixedFormatException.class, () -> formatter.format(input, instr));
   }
 
   // -------------------------------------------------------------------------
@@ -305,7 +299,7 @@ public class TestDatePatternFormatting {
 
   static Stream<Arguments> localDateTimeTooShortCases() {
     return Stream.of(
-        // alignment   pad   pattern            fieldLen  input                                      expectedTruncated
+        // alignment   pad   pattern            fieldLen  input                                      truncated
         arguments(Align.LEFT,  ' ', "yyyyMMddHHmmss", 10, LocalDateTime.of(2026, 4, 10, 14, 30, 0), "2026041014"),
         arguments(Align.RIGHT, ' ', "yyyyMMddHHmmss", 10, LocalDateTime.of(2026, 4, 10, 14, 30, 0), "0410143000")
     );
@@ -313,14 +307,14 @@ public class TestDatePatternFormatting {
 
   @ParameterizedTest(name = "[{index}] LocalDateTime too-short {0} pad=''{1}'' pattern=''{2}'' len={3}")
   @MethodSource("localDateTimeTooShortCases")
-  void localDateTimeFormatTruncatesAndParseTooShortThrowsException(
+  void localDateTimeTooShortForPatternIsRejected(
       Align alignment, char padding, String pattern, int fieldLength,
-      LocalDateTime input, String expectedTruncated) {
+      LocalDateTime input, String truncated) {
     LocalDateTimeFormatter formatter = new LocalDateTimeFormatter();
     FormatInstructions instr = instructions(fieldLength, alignment, padding, pattern);
     assertAll(
-        () -> assertEquals(expectedTruncated, formatter.format(input, instr)),
-        () -> assertThrows(FixedFormatException.class, () -> formatter.parse(expectedTruncated, instr))
+        () -> assertThrows(FixedFormatException.class, () -> formatter.format(input, instr)),
+        () -> assertThrows(FixedFormatException.class, () -> formatter.parse(truncated, instr))
     );
   }
 

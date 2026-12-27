@@ -304,7 +304,7 @@ public final class FixedFormatWriter {
   private static OutputStreamWriter openWriter(OutputStream out, Charset charset) {
     Objects.requireNonNull(out,     "out must not be null");
     Objects.requireNonNull(charset, "charset must not be null");
-    return new OutputStreamWriter(out, charset);
+    return new OutputStreamWriter(out, charset.newEncoder());
   }
 
   private static BufferedWriter openWriter(Path path, Charset charset) {

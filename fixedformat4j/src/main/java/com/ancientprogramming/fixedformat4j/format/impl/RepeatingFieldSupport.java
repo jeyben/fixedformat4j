@@ -112,7 +112,7 @@ class RepeatingFieldSupport {
       } else {
         try {
           foundData.put(elementOffset, formatter.format(element, formatdata));
-        } catch (NumberDoesNotFitException e) {
+        } catch (ValueDoesNotFitException e) {
           throw e.on(target.getter);
         }
       }
@@ -164,6 +164,7 @@ class RepeatingFieldSupport {
   @SuppressWarnings({"unchecked", "rawtypes"})
   Object assembleCollection(Method getter, List<Object> elements) {
     Class<?> returnType = getter.getReturnType();
+    assertNullsAllowed(getter, elements);
     if (returnType.isArray()) {
       Object array = Array.newInstance(returnType.getComponentType(), elements.size());
       for (int i = 0; i < elements.size(); i++) {
@@ -183,6 +184,18 @@ class RepeatingFieldSupport {
     } else {
       throw new FixedFormatException(format("Unsupported collection type %s on %s. Supported types: arrays, List, LinkedList, Set, SortedSet, Collection.", returnType.getName(), fieldLabel(getter)));
     }
+  }
+
+  private static void assertNullsAllowed(Method getter, List<Object> elements) {
+    Class<?> returnType = getter.getReturnType();
+    boolean allowed = returnType.isArray()
+        ? !returnType.getComponentType().isPrimitive()
+        : !SortedSet.class.isAssignableFrom(returnType);
+    if (allowed || !elements.contains(null)) {
+      return;
+    }
+    throw new FixedFormatException(format("could not load %s: element %d has no value, and %s cannot hold null",
+        fieldLabel(getter), elements.indexOf(null) + 1, returnType.getSimpleName()));
   }
 
   private Iterable<Object> arrayToIterable(Object array, int limit) {

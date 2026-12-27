@@ -45,6 +45,17 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public abstract class AbstractPatternFormatter<T> extends AbstractFixedFormatter<T> {
 
+  /**
+   * {@inheritDoc}
+   *
+   * @throws com.ancientprogramming.fixedformat4j.exception.FixedFormatException if the formatted
+   *         value is longer than the field (since 1.10.0)
+   */
+  @Override
+  public String format(T value, FormatInstructions instructions) {
+    return ValueDoesNotFitException.alignOrThrow(value, asString(value, instructions), instructions);
+  }
+
   // Keyed by formatter Class; values are collected when the formatter class's classloader is GC'd.
   private static final ClassValue<ConcurrentHashMap<String, Integer>> PATTERN_LENGTH_CACHE =
       new ClassValue<>() {

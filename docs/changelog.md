@@ -10,19 +10,27 @@ description: >-
 
 ### Read this before upgrading
 
-**Numbers are no longer cut to fit their field.** A number is either exported correctly, or the export fails with a
-`FixedFormatException`. An export that has always worked can therefore fail the first time it meets a number that is
-too big. Earlier versions wrote a different number without an error.
+**Wrong data now gives an error instead of a wrong value.** Numbers, dates and booleans are no longer cut to fit their
+field, and dates that do not exist are no longer turned into other dates. You get a `FixedFormatException` instead. A
+job that has always worked can therefore fail the first time it meets such data. Earlier versions continued with a
+different value, without an error.
 
 | Change | Who should check | What to do |
 |---|---|---|
 | A number that does not fit throws an exception | Everyone who exports numbers, especially if the cutting was intended | Widen the field, or reduce the number before exporting |
+| A date or boolean that does not fit throws an exception | Date patterns, or true and false values, longer than the field | Widen the field |
+| Dates that do not exist are rejected on load | Everyone who loads dates, especially files with `00000000` for "no date" | Set `nullChar = '0'` for "no date", or correct the data |
+| The position of a decimal delimiter in the data is used | Files where the number of decimals differs from `decimals` | Remove any correction you made for wrongly read values |
+| Custom sign characters are written | Fields that set `positiveSign` or `negativeSign` | Check that the receiving system expects them |
+| Custom formatters and null sentinels on nested records are used on export | Nested record fields with `formatter`, `nullChar` or `nullValue` | Check that the formatter's `format` method is implemented |
+| A nested record may not overwrite the next field | Nested records longer than their field | Correct `length` |
+| Characters the charset cannot encode are rejected | `FixedFormatWriter` with an `OutputStream` | Use a charset that has the characters |
 | No delimiter is written when `decimals = 0` | Fields that also set `useDecimalDelimiter = true` | Check that the receiving system accepts `00123` instead of `0123.` |
 | Repeating fields are fully validated | Repeating enum fields, and date fields with a pattern | Widen the field or correct the pattern |
 | A nested object without `@Record` on its class throws an exception | Code that exports subclasses or proxies | Annotate the subclass, or unwrap the proxy |
 
-There are no API changes, and files written by earlier versions still load, except for records that the stricter
-validation of repeating fields now rejects.
+There are no API changes. Files written by earlier versions still load, except for dates that do not exist and records
+that the stricter validation of repeating fields rejects.
 
 ### Bug fixes with changed behaviour
 
@@ -36,6 +44,27 @@ validation of repeating fields now rejects.
   of it should be written. Numbers that fit are exported exactly as before. Leading zeros may
   still be dropped (`0.99` as `99` in a 2-wide field), and text is still cut to the field length. The check is a
   length comparison per exported number.
+- **A decimal delimiter in the data now decides where the fraction starts** — with 2 decimals, `12.5` was loaded as
+  `1.25`, and with `decimals = 0` as `125`. It is now loaded as `12.5`. Data without a delimiter is still read with the
+  declared number of decimals.
+- **Dates that do not exist are rejected** — `20240231` was loaded as 29 February, and `20241345` in a `java.util.Date`
+  field as 14 February 2025. Midnight written as 24:00 and times skipped by daylight saving still load. A valid date
+  costs at most one extra check; only text that is rejected is parsed again.
+- **A missing sign no longer mixes up the digits** — with `sign = APPEND`, `12345` was loaded as `51234`, and with
+  `sign = PREPEND`, `10345` as `1345`. The number is now read as it stands.
+- **`positiveSign` and `negativeSign` are now used on export**, and by the whole-number types on load. Export always
+  wrote `+` and `-`. `Sign.remove` now returns a leading `-` for every negative number, whichever character the data
+  uses; this only matters for custom number formatters that look for another character.
+- **Dates and booleans that do not fit in their field throw `FixedFormatException`** — they were cut, like numbers.
+- **A nested record that is longer than its field no longer overwrites the next field** — the export fails instead. A
+  nested record that no other field follows may still be longer.
+- **A custom `formatter` on a field with a `@Record` type is now used on export** — it was only used on load.
+- **`nullChar` and `nullValue` now work on nested records**, on load and on export.
+- **A line that ends inside a repeating field now fails with `FixedFormatException`** when the collection cannot hold
+  `null` (primitive arrays and `SortedSet`). A raw Java exception stopped the whole file, even with
+  `ParseErrorStrategy.skipAndLog()`.
+- **`FixedFormatWriter` rejects characters that the charset cannot encode** when writing to an `OutputStream`, as it
+  already did for a `Path`. They were replaced by `?`.
 - **`decimals = 0` with `useDecimalDelimiter = true` no longer loses the first digit**
   ([#182](https://github.com/jeyben/fixedformat4j/issues/182)) — a delimiter was written
   even though there were no decimals. In a 5-wide field, `12345` was exported as `2345.` and is now exported as

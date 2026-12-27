@@ -28,6 +28,17 @@ import com.ancientprogramming.fixedformat4j.format.data.FixedFormatBooleanData;
  */
 public class BooleanFormatter extends AbstractFixedFormatter<Boolean> {
 
+  /**
+   * {@inheritDoc}
+   *
+   * @throws com.ancientprogramming.fixedformat4j.exception.FixedFormatException if the formatted
+   *         value is longer than the field (since 1.10.0)
+   */
+  @Override
+  public String format(Boolean value, FormatInstructions instructions) {
+    return ValueDoesNotFitException.alignOrThrow(value, asString(value, instructions), instructions);
+  }
+
   /** {@inheritDoc} */
   public Boolean asObject(String string, FormatInstructions instructions) throws FixedFormatException {
     Boolean result = false;
