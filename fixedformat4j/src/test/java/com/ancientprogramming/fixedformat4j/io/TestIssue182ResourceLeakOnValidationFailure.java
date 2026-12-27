@@ -25,7 +25,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * handed an open stream documents that it closes it. That must hold when a later argument is
  * {@code null}, too: the stream is closed before the {@link NullPointerException} propagates.
  *
- * @since 2.0.0
+ * @since 1.9.2
  */
 class TestIssue182ResourceLeakOnValidationFailure {
 

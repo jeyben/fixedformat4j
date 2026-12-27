@@ -29,7 +29,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
  * {@code @Record} field even starts must degrade the nested field to {@code null}, the same way
  * every other field type already does, instead of throwing a {@code NullPointerException}.
  *
- * @since 2.0.0
+ * @since 1.9.2
  */
 public class TestIssue182NestedRecordTruncatedInput {
 
