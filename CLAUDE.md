@@ -112,8 +112,13 @@ New features go to `master` only.
 1. Branch from the oldest affected branch (`fix/<issue>-<slug>`) and open the PR against that branch.
 2. For each newer branch, create `forwardport/<issue>-to-<target>` (e.g. `forwardport/161-to-1_8`) from the target, merge the older branch into it, and open a PR against the target. Never skip a branch.
 3. Merge these PRs with a **merge commit**, never squash or rebase. Git otherwise forgets what has been merged, and the next merge-up conflicts again.
-4. Resolve conflicts by keeping the target's version numbers and build and workflow setup. Take only the fix, its tests and its changelog entry.
-5. Run the full test suite on every branch. The code differs between versions, so a clean merge does not prove the fix works. From 1.9 on, also mirror validation changes in `fixedformat4j-processor`.
+4. **A merge must never change the target branch's version.** Every module pom, and every dependency between the modules, keeps the version it had on the target before the merge (e.g. `1_8_bugfix` stays on `1.8.x-SNAPSHOT` when `1_7_bugfix` is merged in). Check this even when git reports no conflicts. Before opening the PR, this must show no version changes, and is normally empty:
+   ```bash
+   git diff origin/<target> -- '*pom.xml'
+   ```
+   Versions change only in release-prep and snapshot-bump PRs on the branch itself.
+5. Resolve other conflicts by keeping the target's build and workflow setup. Take only the fix, its tests and its changelog entry.
+6. Run the full test suite on every branch. The code differs between versions, so a clean merge does not prove the fix works. From 1.9 on, also mirror validation changes in `fixedformat4j-processor`.
 
 **Releasing:** release from each affected `*_bugfix` branch, oldest first. Only the newest version is marked as latest on GitHub. Add a changelog entry for every released version to `docs/changelog.md` on `master`, because the website is built only from there.
 
