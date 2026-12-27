@@ -110,7 +110,11 @@ class RepeatingFieldSupport {
       } else if (element == null && NullSupport.isNullValueActive(formatdata)) {
         foundData.put(elementOffset, formatdata.getNullValue());
       } else {
-        foundData.put(elementOffset, formatter.format(element, formatdata));
+        try {
+          foundData.put(elementOffset, formatter.format(element, formatdata));
+        } catch (NumberDoesNotFitException e) {
+          throw e.on(target.getter);
+        }
       }
       i++;
     }
@@ -189,7 +193,7 @@ class RepeatingFieldSupport {
     return list;
   }
 
-  private static String fieldLabel(Method method) {
+  static String fieldLabel(Method method) {
     return format("%s#%s()", method.getDeclaringClass().getName(), method.getName());
   }
 }

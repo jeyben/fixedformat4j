@@ -15,6 +15,7 @@
  */
 package com.ancientprogramming.fixedformat4j.format.impl;
 
+import com.ancientprogramming.fixedformat4j.annotation.Align;
 import com.ancientprogramming.fixedformat4j.annotation.Sign;
 import com.ancientprogramming.fixedformat4j.format.AbstractFixedFormatter;
 import com.ancientprogramming.fixedformat4j.format.FormatInstructions;
@@ -50,10 +51,37 @@ public abstract class AbstractNumberFormatter<T> extends AbstractFixedFormatter<
      * @param obj the object to format
      * @param instructions the instructions
      * @return the raw value
+     * @throws com.ancientprogramming.fixedformat4j.exception.FixedFormatException if the number does
+     *         not fit in the field, so that cutting it would write a different number (since 1.10.0)
      */
     public String format(T obj, FormatInstructions instructions) {
-      return instructions.getFixedFormatNumberData().getSigning().apply(asString(obj, instructions), instructions);
+      String number = asString(obj, instructions);
+      assertFits(obj, number, instructions);
+      return instructions.getFixedFormatNumberData().getSigning().apply(number, instructions);
     }
+
+  private static void assertFits(Object obj, String number, FormatInstructions instructions) {
+    if (number == null) {
+      return;
+    }
+    boolean signed = instructions.getFixedFormatNumberData().getSigning() != Sign.NOSIGN;
+    String unsigned = signed && number.startsWith("-") ? number.substring(1) : number;
+    int needed = unsigned.length() + (signed ? 1 : 0);
+    int excess = needed - instructions.getLength();
+    if (excess <= 0 || isZero(unsigned) || onlyLeadingZerosAreCut(unsigned, excess, instructions)) {
+      return;
+    }
+    throw new NumberDoesNotFitException(obj, needed, instructions.getLength());
+  }
+
+  private static boolean isZero(String number) {
+    return number.chars().noneMatch(c -> Character.isLetterOrDigit(c) && c != '0');
+  }
+
+  private static boolean onlyLeadingZerosAreCut(String number, int excess, FormatInstructions instructions) {
+    return instructions.getAlignment() == Align.RIGHT
+        && number.chars().limit(excess).allMatch(c -> c == '0');
+  }
 
   protected final String valueOrNull(T obj) {
     return obj != null ? String.valueOf(obj) : null;

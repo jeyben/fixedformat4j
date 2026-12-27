@@ -29,6 +29,17 @@ Found in the bug hunt in [#182](https://github.com/jeyben/fixedformat4j/issues/1
   `FixedFormatException`** — padding was written in place of the data, without an error. Annotate the subclass, or
   unwrap the value if it is a proxy.
 
+- **Exporting a number that does not fit in its field now throws `FixedFormatException`**
+  ([#225](https://github.com/jeyben/fixedformat4j/issues/225)) — the number was cut, so a different number was
+  written without an error. In a 5-wide field, `123456` was exported as `23456` and `1234.56` (2 decimals) as
+  `23456`. The message names the getter, the value and the length.
+
+  **An export that ran before can now fail when it meets such a number.** With `FixedFormatWriter`, the
+  records before it have then already been written. Widen the field, or reduce the number
+  yourself if only part of it should be written. Numbers that fit are exported exactly as before. Leading zeros may
+  still be dropped (`0.99` as `99` in a 2-wide field), and text is still cut to the field length. The check is a
+  length comparison per exported number.
+
 ## 1.9.3 (2026-12-27)
 
 ### Bug fixes

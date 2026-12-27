@@ -46,6 +46,11 @@ When placed on a field, the manager derives the getter and setter by name conven
 
 Example: a 5-character field with value `"Hi"` is stored as `"Hi   "` with `LEFT` and `"   Hi"` with `RIGHT`.
 
+### Values longer than the field
+
+- **Numbers** (since 1.10.0): exporting a number that does not fit throws a `FixedFormatException`. Decimals, a decimal delimiter and a sign all take up positions: `-123.45` with a delimiter and a sign needs `length = 7`. Leading zeros may be dropped, because the number stays the same. Up to 1.9.x the number was cut without an error, so `123456` in a 5-wide field was exported as `23456`.
+- **Text** is cut to the field length: the end is dropped with `Align.LEFT`, the beginning with `Align.RIGHT`.
+
 ### Repeating fields
 
 When a fixed-format record contains multiple consecutive slots of the same type, use `count` instead of listing individual `@Field` annotations manually:
