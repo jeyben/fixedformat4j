@@ -23,7 +23,7 @@ The latest version is always available on [Maven Central](https://search.maven.o
 <dependency>
   <groupId>com.ancientprogramming.fixedformat4j</groupId>
   <artifactId>fixedformat4j</artifactId>
-  <version>1.9.1</version>
+  <version>1.9.2</version>
 </dependency>
 ```
 
@@ -32,13 +32,13 @@ The latest version is always available on [Maven Central](https://search.maven.o
 Groovy DSL (`build.gradle`):
 
 ```groovy
-implementation 'com.ancientprogramming.fixedformat4j:fixedformat4j:1.9.1'
+implementation 'com.ancientprogramming.fixedformat4j:fixedformat4j:1.9.2'
 ```
 
 Kotlin DSL (`build.gradle.kts`):
 
 ```kotlin
-implementation("com.ancientprogramming.fixedformat4j:fixedformat4j:1.9.1")
+implementation("com.ancientprogramming.fixedformat4j:fixedformat4j:1.9.2")
 ```
 
 #### Ivy
@@ -46,7 +46,7 @@ implementation("com.ancientprogramming.fixedformat4j:fixedformat4j:1.9.1")
 ```xml
 <dependency org="com.ancientprogramming.fixedformat4j"
             name="fixedformat4j"
-            rev="1.9.1"/>
+            rev="1.9.2"/>
 ```
 
 ## Step 2 — Annotate your record class

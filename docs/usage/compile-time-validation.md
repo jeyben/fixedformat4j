@@ -37,7 +37,7 @@ dependency tree entirely:
       <path>
         <groupId>com.ancientprogramming.fixedformat4j</groupId>
         <artifactId>fixedformat4j-processor</artifactId>
-        <version>1.9.1</version>
+        <version>1.9.2</version>
       </path>
     </annotationProcessorPaths>
   </configuration>
@@ -51,7 +51,7 @@ the classpath via the standard `ServiceLoader` mechanism:
 <dependency>
   <groupId>com.ancientprogramming.fixedformat4j</groupId>
   <artifactId>fixedformat4j-processor</artifactId>
-  <version>1.9.1</version>
+  <version>1.9.2</version>
   <scope>provided</scope>
 </dependency>
 ```
@@ -66,13 +66,13 @@ the classpath via the standard `ServiceLoader` mechanism:
 Groovy DSL (`build.gradle`):
 
 ```groovy
-annotationProcessor 'com.ancientprogramming.fixedformat4j:fixedformat4j-processor:1.9.1'
+annotationProcessor 'com.ancientprogramming.fixedformat4j:fixedformat4j-processor:1.9.2'
 ```
 
 Kotlin DSL (`build.gradle.kts`):
 
 ```kotlin
-annotationProcessor("com.ancientprogramming.fixedformat4j:fixedformat4j-processor:1.9.1")
+annotationProcessor("com.ancientprogramming.fixedformat4j:fixedformat4j-processor:1.9.2")
 ```
 
 ## What is checked
