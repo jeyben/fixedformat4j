@@ -57,6 +57,8 @@ public class PayrollRecord {
 
 **Works with Lombok** — place `@Field` directly on fields and let Lombok generate the getters and setters. `@Getter @Setter @NoArgsConstructor` and you're done. No boilerplate, no hand-written accessors.
 
+**Numbers are never silently cut** (since 1.10.0) — a number that doesn't fit in its field throws an exception instead of being exported as a different number.
+
 **Spring-ready** — `FixedFormatManagerImpl` is a plain Java object with no Spring dependency. Register it once as a `@Bean` and inject it wherever you need it:
 
 ```java

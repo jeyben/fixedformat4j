@@ -8,11 +8,36 @@ description: >-
 
 ## 1.10.0 (unreleased)
 
+### Read this before upgrading
+
+**Numbers are no longer cut to fit their field.** A number is either exported correctly, or the export fails with a
+`FixedFormatException`. An export that has always worked can therefore fail the first time it meets a number that is
+too big. Earlier versions wrote a different number without an error.
+
+| Change | Who should check | What to do |
+|---|---|---|
+| A number that does not fit throws an exception | Everyone who exports numbers, especially if the cutting was intended | Widen the field, or reduce the number before exporting |
+| No delimiter is written when `decimals = 0` | Fields that also set `useDecimalDelimiter = true` | Check that the receiving system accepts `00123` instead of `0123.` |
+| Repeating fields are fully validated | Repeating enum fields, and date fields with a pattern | Widen the field or correct the pattern |
+| A nested object without `@Record` on its class throws an exception | Code that exports subclasses or proxies | Annotate the subclass, or unwrap the proxy |
+
+There are no API changes, and files written by earlier versions still load, except for records that the stricter
+validation of repeating fields now rejects.
+
 ### Bug fixes with changed behaviour
 
-Found in the bug hunt in [#182](https://github.com/jeyben/fixedformat4j/issues/182). Check these before upgrading.
+- **Exporting a number that does not fit in its field now throws `FixedFormatException`**
+  ([#225](https://github.com/jeyben/fixedformat4j/issues/225)) — the number was cut, so a different number was
+  written without an error. In a 5-wide field, `123456` was exported as `23456` and `1234.56` (2 decimals) as
+  `23456`. The message names the getter, the value and the length.
 
-- **`decimals = 0` with `useDecimalDelimiter = true` no longer loses the first digit** — a delimiter was written
+  **An export that ran before can now fail when it meets such a number.** With `FixedFormatWriter`,
+  the records before it have then already been written. Widen the field, or reduce the number yourself if only part
+  of it should be written. Numbers that fit are exported exactly as before. Leading zeros may
+  still be dropped (`0.99` as `99` in a 2-wide field), and text is still cut to the field length. The check is a
+  length comparison per exported number.
+- **`decimals = 0` with `useDecimalDelimiter = true` no longer loses the first digit**
+  ([#182](https://github.com/jeyben/fixedformat4j/issues/182)) — a delimiter was written
   even though there were no decimals. In a 5-wide field, `12345` was exported as `2345.` and is now exported as
   `12345`.
 
@@ -28,17 +53,6 @@ Found in the bug hunt in [#182](https://github.com/jeyben/fixedformat4j/issues/1
 - **Exporting a nested `@Record` field whose value is a subclass without its own `@Record` now throws
   `FixedFormatException`** — padding was written in place of the data, without an error. Annotate the subclass, or
   unwrap the value if it is a proxy.
-
-- **Exporting a number that does not fit in its field now throws `FixedFormatException`**
-  ([#225](https://github.com/jeyben/fixedformat4j/issues/225)) — the number was cut, so a different number was
-  written without an error. In a 5-wide field, `123456` was exported as `23456` and `1234.56` (2 decimals) as
-  `23456`. The message names the getter, the value and the length.
-
-  **An export that ran before can now fail when it meets such a number.** With `FixedFormatWriter`, the
-  records before it have then already been written. Widen the field, or reduce the number
-  yourself if only part of it should be written. Numbers that fit are exported exactly as before. Leading zeros may
-  still be dropped (`0.99` as `99` in a 2-wide field), and text is still cut to the field length. The check is a
-  length comparison per exported number.
 
 ## 1.9.3 (2026-12-27)
 
