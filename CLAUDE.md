@@ -104,6 +104,11 @@ Fix a bug on the **oldest maintained branch that has it**, then merge upwards on
 
 New features go to `master` only.
 
+**Choosing the version:**
+- **Patch** (e.g. 1.9.2): fixes that leave exported output unchanged and do not make working records fail.
+- **Minor** (e.g. 1.10.0): new features, any fix that changes exported output, and stricter validation. These go to `master` only and are not merged into the `*_bugfix` branches. State the change with a before and after example in the changelog.
+- **Major** (2.0.0): only when the maintainer decides on a real major release.
+
 **Before fixing:**
 1. Write the failing test, then run it on each maintained branch to find the oldest one affected. Do not assume the bug is only on `master`.
 2. Tell the maintainer which versions are affected and confirm the starting branch. Fixing on `master` only is a valid choice, but it must be a deliberate one.
