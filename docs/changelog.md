@@ -24,13 +24,14 @@ different value, without an error.
 | Custom sign characters are written | Fields that set `positiveSign` or `negativeSign` | Check that the receiving system expects them |
 | Custom formatters and null sentinels on nested records are used on export | Nested record fields with `formatter`, `nullChar` or `nullValue` | Check that the formatter's `format` method is implemented |
 | A nested record may not overwrite the next field | Nested records longer than their field | Correct `length` |
+| Input that is not valid in the charset is rejected | `FixedFormatReader` with a `Path` or `InputStream`, especially when no charset is given (UTF-8) | Pass the charset the file was written in |
 | Characters the charset cannot encode are rejected | `FixedFormatWriter` with an `OutputStream` | Use a charset that has the characters |
 | No delimiter is written when `decimals = 0` | Fields that also set `useDecimalDelimiter = true` | Check that the receiving system accepts `00123` instead of `0123.` |
 | Repeating fields are fully validated | Repeating enum fields, and date fields with a pattern | Widen the field or correct the pattern |
 | A nested object without `@Record` on its class throws an exception | Code that exports subclasses or proxies | Annotate the subclass, or unwrap the proxy |
 
-There are no API changes. Files written by earlier versions still load, except for dates that do not exist and records
-that the stricter validation of repeating fields rejects.
+There are no API changes. Files written by earlier versions still load, except for dates that do not exist, records that
+the stricter validation of repeating fields rejects, and files read with the wrong charset.
 
 ### Bug fixes with changed behaviour
 
@@ -63,6 +64,10 @@ that the stricter validation of repeating fields rejects.
 - **A line that ends inside a repeating field now fails with `FixedFormatException`** when the collection cannot hold
   `null` (primitive arrays and `SortedSet`). A raw Java exception stopped the whole file, even with
   `ParseErrorStrategy.skipAndLog()`.
+- **`FixedFormatReader` rejects input that is not valid in the charset** — an ISO-8859-1 file read as UTF-8 was loaded
+  with `J�rgen` instead of `Jørgen`. The whole read now fails with a `FixedFormatIOException`, also with
+  `ParseErrorStrategy.skipAndLog()`. To replace invalid input as before, pass your own `InputStreamReader`. Reading
+  works the same way otherwise, with no extra pass over the data.
 - **`FixedFormatWriter` rejects characters that the charset cannot encode** when writing to an `OutputStream`, as it
   already did for a `Path`. They were replaced by `?`.
 - **`decimals = 0` with `useDecimalDelimiter = true` no longer loses the first digit**

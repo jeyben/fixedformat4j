@@ -314,6 +314,20 @@ List<DetailRecord> details = result.get(DetailRecord.class); // no cast
 
 Overloads are available for `Path`, `InputStream`, and `Reader`. All default to UTF-8; pass an explicit `Charset` when needed.
 
+### Files in another charset
+
+Many flat files are not UTF-8. Pass the charset the file was written in:
+
+```java
+ReadResult result = reader.read(Path.of("employees.txt"), StandardCharsets.ISO_8859_1);
+```
+
+Since 1.10.0, `read`, `process` and `openStream` throw a `FixedFormatIOException` if the input is not valid in the charset. Up to 1.9.x, invalid characters were replaced by `�` without an error. A `ParseErrorStrategy` does not catch this, because the wrong charset affects the whole file. The input is decoded in blocks, so the error can come before the valid lines just ahead of the invalid one have been handled.
+
+To accept invalid input anyway, pass your own `Reader`, which replaces it as before: `reader.read(new InputStreamReader(inputStream, StandardCharsets.UTF_8))`.
+
+A wrong charset is not always detected: in ISO-8859-1 every byte is a valid character, so UTF-8 input read as ISO-8859-1 still loads with wrong characters.
+
 ---
 
 ## Typed handler dispatch
