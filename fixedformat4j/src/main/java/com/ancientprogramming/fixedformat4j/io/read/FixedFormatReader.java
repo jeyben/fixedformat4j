@@ -23,6 +23,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.Reader;
+import java.nio.charset.CharacterCodingException;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -84,6 +85,10 @@ import static java.lang.String.format;
  *     .on(HeaderRecord.class, this::onHeader)
  *     .on(DetailRecord.class, this::onDetail));
  * }</pre>
+ *
+ * <p>Since 1.10.0, input that is not valid in the charset causes a {@link FixedFormatIOException}
+ * instead of being loaded with replacement characters. No {@code ParseErrorStrategy} applies, because
+ * the whole input is affected. To replace invalid input, pass your own {@code InputStreamReader}.</p>
  *
  * @author Jacob von Eyben - <a href="https://eybenconsult.com">https://eybenconsult.com</a>
  * @since 1.8.0
@@ -204,7 +209,7 @@ public final class FixedFormatReader {
         processor.processLine(line, ++lineCounter[0], callback);
       }
     } catch (IOException e) {
-      throw new FixedFormatIOException(format("IO error reading line %d", lineCounter[0] + 1), e);
+      throw readFailure(e, lineCounter[0] + 1);
     }
   }
 
@@ -350,7 +355,7 @@ public final class FixedFormatReader {
   public Stream<Object> openStream(InputStream inputStream, Charset charset) {
     Objects.requireNonNull(inputStream, "inputStream must not be null");
     requireNonNullOrClose(charset, "charset must not be null", inputStream);
-    return openStream(new InputStreamReader(inputStream, charset));
+    return openStream(decode(inputStream, charset));
   }
 
   /**
@@ -384,7 +389,7 @@ public final class FixedFormatReader {
     Objects.requireNonNull(path, "path must not be null");
     Objects.requireNonNull(charset, "charset must not be null");
     try {
-      return openStream(new InputStreamReader(Files.newInputStream(path), charset));
+      return openStream(decode(Files.newInputStream(path), charset));
     } catch (IOException e) {
       throw new FixedFormatIOException(format("Cannot open path: %s", path), e);
     }
@@ -454,6 +459,20 @@ public final class FixedFormatReader {
     return new FixedFormatReaderBuilder();
   }
 
+  /** Unlike {@code InputStreamReader(InputStream, Charset)}, reports invalid input instead of replacing it. */
+  private static InputStreamReader decode(InputStream inputStream, Charset charset) {
+    return new InputStreamReader(inputStream, charset.newDecoder());
+  }
+
+  /** Input is decoded in blocks, so invalid input can be found before the line that contains it is reached. */
+  static FixedFormatIOException readFailure(IOException cause, long lineNumber) {
+    if (cause instanceof CharacterCodingException) {
+      return new FixedFormatIOException(format("Cannot decode line %d or later: the input is not valid in the charset "
+          + "used to read it. Pass the charset the input was written in", lineNumber), cause);
+    }
+    return new FixedFormatIOException(format("IO error reading line %d", lineNumber), cause);
+  }
+
   private static BufferedReader toBuffered(Reader reader) {
     return reader instanceof BufferedReader ? (BufferedReader) reader : new BufferedReader(reader);
   }
@@ -461,7 +480,7 @@ public final class FixedFormatReader {
   private static <R> R withReader(InputStream inputStream, Charset charset, Function<Reader, R> body) {
     Objects.requireNonNull(inputStream, "inputStream must not be null");
     requireNonNullOrClose(charset, "charset must not be null", inputStream);
-    try (InputStreamReader r = new InputStreamReader(inputStream, charset)) {
+    try (InputStreamReader r = decode(inputStream, charset)) {
       return body.apply(r);
     } catch (IOException e) {
       throw new FixedFormatIOException("IO error reading input stream", e);
@@ -471,7 +490,7 @@ public final class FixedFormatReader {
   private static <R> R withReader(Path path, Charset charset, Function<Reader, R> body) {
     Objects.requireNonNull(path, "path must not be null");
     Objects.requireNonNull(charset, "charset must not be null");
-    try (InputStreamReader r = new InputStreamReader(Files.newInputStream(path), charset)) {
+    try (InputStreamReader r = decode(Files.newInputStream(path), charset)) {
       return body.apply(r);
     } catch (IOException e) {
       throw new FixedFormatIOException(format("Cannot open path: %s", path), e);

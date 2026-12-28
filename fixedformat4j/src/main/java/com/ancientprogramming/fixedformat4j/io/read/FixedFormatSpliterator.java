@@ -15,7 +15,6 @@
  */
 package com.ancientprogramming.fixedformat4j.io.read;
 
-import com.ancientprogramming.fixedformat4j.exception.FixedFormatIOException;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -23,7 +22,6 @@ import java.util.ArrayDeque;
 import java.util.Spliterators;
 import java.util.function.Consumer;
 
-import static java.lang.String.format;
 
 class FixedFormatSpliterator extends Spliterators.AbstractSpliterator<Object> {
 
@@ -47,7 +45,7 @@ class FixedFormatSpliterator extends Spliterators.AbstractSpliterator<Object> {
       try {
         line = reader.readLine();
       } catch (IOException e) {
-        throw new FixedFormatIOException(format("IO error reading line %d", lineNumber + 1), e);
+        throw FixedFormatReader.readFailure(e, lineNumber + 1);
       }
       if (line == null) {
         exhausted = true;
