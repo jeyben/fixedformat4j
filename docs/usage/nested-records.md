@@ -123,6 +123,13 @@ foo  fubar     098762008-10-21
 
 `length` should cover the whole nested record. Since 1.10.0, export throws a `FixedFormatException` if the nested record is longer than its field and would overwrite the next field.
 
+## Null values and custom formatters
+
+Since 1.10.0, these `@Field` attributes also work on a field whose type is a `@Record`:
+
+- `nullChar` and `nullValue`: the sentinel is loaded as `null`, and `null` is exported as the sentinel. Without them, `null` is exported as padding.
+- `formatter`: a custom formatter is used on both load and export. Earlier versions only used it on load, so check that its `format` method is implemented.
+
 ## Subclasses and proxies
 
 The class of the nested object itself must be annotated with `@Record`; the annotation is not inherited from a parent class. Since 1.10.0, exporting a nested object whose class lacks the annotation throws a `FixedFormatException`. Up to 1.9.x the field was filled with padding instead, without an error. Annotate the subclass, or unwrap the object first if it is a proxy.

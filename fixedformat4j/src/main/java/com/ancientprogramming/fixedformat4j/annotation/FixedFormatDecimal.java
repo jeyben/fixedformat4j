@@ -46,6 +46,10 @@ public @interface FixedFormatDecimal {
    * Whether to include an explicit decimal delimiter character in the formatted string.
    * When {@code false} (the default), the decimal point is implicit and determined by {@link #decimals()}.
    *
+   * <p>Since 1.10.0, the position of a delimiter in the data decides where the fraction starts when
+   * parsing. Data without a delimiter is read with an implicit decimal point. No delimiter is written
+   * when {@link #decimals()} is 0.</p>
+   *
    * @return {@code true} to use an explicit delimiter; defaults to {@value #USE_DECIMAL_DELIMITER}
    */
   boolean useDecimalDelimiter() default USE_DECIMAL_DELIMITER;

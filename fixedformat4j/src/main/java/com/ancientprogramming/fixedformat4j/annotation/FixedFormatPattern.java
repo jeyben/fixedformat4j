@@ -43,6 +43,10 @@ public @interface FixedFormatPattern {
    * Date: yyyyMMdd
    * Other: ####-######.##
    * Currency: ???
+   *
+   * <p>Since 1.10.0, a date that does not exist (such as 31 February) is rejected when parsing, and a
+   * formatted date that is longer than the field is rejected on export.</p>
+   *
    * @return the pattern
    */
   String value();

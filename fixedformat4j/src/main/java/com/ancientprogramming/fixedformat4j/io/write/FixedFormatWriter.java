@@ -40,6 +40,9 @@ import static java.lang.String.format;
  *
  * <p>Instances are thread-safe: all fields are final and each {@code write} call is independent.</p>
  *
+ * <p>Characters that the charset cannot encode cause a {@link FixedFormatIOException}; since 1.10.0 this
+ * also applies to an {@code OutputStream}. A caller-supplied {@code Writer} does its own encoding.</p>
+ *
  * <p>Quick start — homogeneous list:</p>
  * <pre>{@code
  * FixedFormatWriter writer = FixedFormatWriter.builder().build();
